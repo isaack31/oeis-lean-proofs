@@ -107,12 +107,17 @@ def check_permanents():
         def direct(order):
             return sum(prod(order[j] for j in term) for term in terms)
         a, b = candidates(n)
-        winner = max(direct(order) for order in permutations(range(1, n+2)))
+        scores = Counter()
+        for order in permutations(range(1, n+2)):
+            scores[direct(order)] += 1
+        winner = max(scores)
+        assert scores[winner] == (2 if n == 2 else 1)
         assert (direct(a), direct(b)) == (by_recurrence(a), by_recurrence(b))
         assert winner == max(direct(a), direct(b))
         assert (direct(a) == winner) == (n == 7)
+        assert (direct(b) == winner) == (n <= 6)
         print(f"n={n} | {factorial(n+1):>5} assignments | "
-              f"A={direct(a)} B={direct(b)} max={winner}")
+              f"A={direct(a)} B={direct(b)} max={winner} winners={scores[winner]}")
     for n in range(7, 20):
         a, b = candidates(n)
         assert by_recurrence(a) > by_recurrence(b)

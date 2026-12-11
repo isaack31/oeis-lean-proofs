@@ -5,7 +5,15 @@ import Lean.Util.CollectAxioms
 the compiled library. Fail on any extra axiom, including sorryAx. -/
 open Lean in
 run_cmd do
-  for name in [``Polyomino.refutation, ``HT.maximumPermanent] do
+  for name in [
+    ``Polyomino.refutation, ``Polyomino.counterexample22, ``Polyomino.smallRefutations,
+    ``Polyomino.allLarge, ``Polyomino.allLargeStrong, ``Polyomino.almostAll,
+    ``Polyomino.unboundedPrimes, ``Polyomino.exponential, ``Polyomino.exponentialExtra,
+    ``Polyomino.freeLowerBound,
+    ``HT.maximumPermanent, ``HT.finalistStrict, ``HT.uniqueMaximumPermanent,
+    ``HT.sizeTwo, ``HT.twoOptima, ``HT.existsUniqueOptimal,
+    ``HT.permanentGap, ``HT.permanentMargin, ``HT.largerGap, ``HT.largeGap,
+    ``HT.sharpGap, ``HT.gapAtEight, ``HT.sharpGapEquality] do
     let used ← collectAxioms name
     let allowed := [``propext, ``Classical.choice, ``Quot.sound]
     for ax in used do

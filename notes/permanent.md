@@ -4,6 +4,10 @@
 
 [Stefano Spezia a défini les suites](https://github.com/oeis/oeisdata/blob/4b879c092d1032513473cedff0fd13570e1b8241/seq/A403/A403328.seq). Fatih Sik a formulé la conjecture le 10 décembre 2026 après des [calculs jusqu'à la taille 15](https://github.com/FatihSik/oeis/blob/520d9a50aa3cc1242ca787a2b99cddc9f1318094/A403325-hessenberg-toeplitz/README.md).
 
+**Unicité.** Parmi les matrices supérieures considérées, la gagnante est unique pour toute taille $n\ge3$. La taille 2 fait exception avec deux gagnantes.
+
+[Malcolm McBratney](https://doi.org/10.5281/zenodo.25092096) a publié une preuve du maximum avant [notre première version](https://doi.org/10.5281/zenodo.25106912). La présente démonstration précise les cas d’égalité et réduit de treize à deux les tailles à comparer directement pour $n\ge7$. Elle ne revendique aucune priorité.
+
 ## 1. Deux places convoitées
 
 On distribue les entiers de 1 à $n+1$, chacun une fois, entre $b$ et les $n$ nombres $a_0,\dots,a_{n-1}$ d'une matrice de Hessenberg–Toeplitz supérieure.
@@ -81,46 +85,113 @@ $$
 
 Le dernier produit est nul si $b=n$. Sinon $S\ge 2n-1\ge n+b$. Dans les deux cas, la somme est au plus $n(S+1)=\sum_{i<k} y_i$. Cela prouve que $B$ domine toutes les affectations ayant $b\le n$.
 
-## 4. Comparaison finale
+## 4. Pourquoi l’égalité fixe toute la ligne
 
-Prenons maintenant $P$ pour $B$ et $Q$ pour $A$. Dans (1), le terme d'indice 0 coûte $H_{n-1}$ à $A$. Tous les autres termes lui sont favorables, car
+Si le poids $w_{k-1}$ est strictement supérieur à $w_k$, une égalité dans la comparaison pondérée impose l’égalité des sommes des $k$ premiers termes. Cela résulte directement de la décomposition de la section 2. Dans Lean, on retranche une unité aux $k$ premiers poids. La suite reste décroissante et positive au sens large. Les deux comparaisons, avec et sans cette unité, imposent l’égalité du préfixe.
 
-$$
-v_i-u_i=(n-i)((n+1)^i-n^i)\qquad (i\ge 1).
-$$
-
-**Pour $n\ge20$, les indices 1, 2 et 3 suffisent.** Montrons d'abord que le coût ne peut pas croître trop vite. Posons $C=2(n+1)$. Dans chacune des deux suites de poids, la première valeur est au plus $n+1$ et chaque valeur suivante est au plus $n+1$ fois la précédente. En séparant le premier terme de la récurrence, cela donne $P_{k+1}\le CP_k$ et $Q_{k+1}\le CQ_k$ pour $0\le k<n$.
-
-Dans $(k+1)H_{k+1}$, écrivons $k+1=j+(k+1-j)$ pour chaque terme. Pour la partie pondérée par $j$, on utilise $P_j\le CP_{j-1}$ quand $j>0$. Pour l'autre partie on utilise la même borne sur $Q$. Après décalage des indices,
+Supposons d’abord que $b=n+1$ ou $b=n$. Dans le second cas les facteurs $n$ de la comparaison de la section 3 se simplifient. On compare donc les lignes directement à celles de $A$ ou de $B$. Avec le facteur $d=b$ choisi pour chacune des deux candidates, on a, pour $1\le k<n$,
 
 $$
-(k+1)H_{k+1}\le C\sum_{j=0}^k ((j+1)+(k-j+1))P_j Q_{k-j}
-=C(k+2)H_k.
+H_{k+1}-dH_k = Q_{k+1}-dQ_k
++\sum_{i=0}^{k-1}u_i(H_{k-i}-dH_{k-i-1})+u_kH_0>0.
 $$
 
-Pour $n-4\le k\le n-2$, on a $4C(k+2)\le9n(k+1)$. En effet la différence vaut $nk-7n-8k-16$, positive dès $n\ge20$ et $k\ge16$. Donc $H_{n-1-i}\ge (4/(9n))^iH_{n-1}$ pour $1\le i\le3$.
+Le dernier terme est strictement positif. Les autres sont tous positifs ou nuls. Ainsi les poids décroissent strictement sauf peut-être entre les deux derniers, si $H_1=dH_0$. Pour $n\ge3$, la première baisse est stricte. Toute égalité impose alors que $a_0$ soit le premier terme de la ligne candidate. Il s’ensuit que $H_1$ vaut $2n$ ou $2(n+1)$, donc dépasse $d$. Tous les préfixes sont désormais imposés, ce qui détermine chaque entrée.
 
-Comme $(n+1)^i-n^i\ge i n^{i-1}$, ces trois termes rapportent à eux seuls au moins
+Enfin, si $b<n$, la majoration $nb^i\le bn^i$ de la section 3 est stricte au dernier indice $i=n-1$ dès que $n\ge3$. Le facteur restant vaut $a_{n-1}H_0>0$. Cette disposition ne peut donc pas égaler $B$.
+
+## 5. Comparaison stricte des deux candidates
+
+Prenons $P$ pour $B$ et $Q$ pour $A$. Dans (1), le terme d’indice zéro coûte $H_{n-1}$ à $A$. Pour $i\ge1$, le gain est
 
 $$
-H_{n-1}\sum_{i=1}^{3}\left(1-\frac{i}{n}\right)i\left(\frac49\right)^i
-\ \ge\ H_{n-1}\,\frac{1217}{1215}
-\ >\ H_{n-1}.
+(v_i-u_i)H_{n-1-i}=(n-i)((n+1)^i-n^i)H_{n-1-i}.
 $$
 
-La fraction est la valeur de la somme en $n=20$. Chaque terme est ensuite croissant.
+**Une borne sur les permanents successifs.** Si les poids vérifient $u_{i+1}\le d u_i$, séparer le premier terme de la récurrence donne $P_{k+1}\le(u_0+d)P_k$. En effet les termes restants totalisent au plus $dP_k$.
 
-**Pour $7\le n\le19$**, il reste treize comparaisons entières entre $A$ et $B$, chacune donnée par la récurrence de la section 2. Elles sont effectuées dans le noyau de Lean par `HT.finalist` et reproductibles dans [verify.py](../verify.py). Le changement de gagnant se voit aux deux tailles voisines.
+* Pour $A$, on peut prendre $d=n$ car $(n+1)(n-i-1)\le n(n-i)$ pour $0\le i<n$.
+* Pour $B$, on peut prendre $d=n-1$ car $n(n-i-1)\le(n-1)(n-i)$ et le premier poids est encore plus grand que $n$.
+
+Dans les deux cas $u_0+d=2n$. Pour borner $(k+1)H_{k+1}$, on décompose chaque terme selon $k+1=j+(k+1-j)$. Dans la première partie on utilise $P_j\le2nP_{j-1}$ lorsque $j>0$, et dans la seconde on fait de même sur $Q$. Après décalage des indices,
+
+$$
+(k+1)H_{k+1}\le 2n\sum_{j=0}^k ((j+1)+(k-j+1))P_j Q_{k-j}
+=2n(k+2)H_k.
+$$
+
+En multipliant ces inégalités pour les indices successifs, tous les facteurs intermédiaires se simplifient. On trouve
+
+$$
+(n-i)H_{n-1}\le n(2n)^i H_{n-1-i}\qquad (0\le i<n).
+$$
+
+**Cinq gains suffisent dès $n=9$.** En ne conservant que les cinq premiers gains, il suffit donc de démontrer
+
+$$
+\sum_{i=1}^{5}(2n)^{5-i}(n-i)^2 ((n+1)^i-n^i)>32n^6.
+$$
+
+Écrivons $n=9+k$. Le membre de gauche moins celui de droite est exactement
+
+$$
+25k^6+1110k^5+19738k^4+176369k^3+801169k^2+1563330k+505654.
+$$
+
+Tous ses coefficients sont strictement positifs. Le noyau de Lean vérifie cette comparaison en arithmétique entière. Pour la conjecture initiale il reste les tailles 7 et 8. La récurrence donne directement les écarts 7 518 et 59 547 135.
+
+Les valeurs et les écarts des tailles 7 et 8 figurent déjà dans la table « Finite cases » de [McBratney](https://doi.org/10.5281/zenodo.25092096).
 
 | $n$ | Permanent de $A$ | Permanent de $B$ |
 |---|---:|---:|
 | 6 | 1 293 244 | **1 347 343** |
 | 7 | **46 313 751** | 46 306 233 |
+| 8 | **1 911 086 344** | 1 851 539 209 |
 
-Cela démontre le maximum pour tout $n\ge7$. La preuve ne revendique pas l'unicité de la disposition optimale.
+Pour la classification complète, la même récurrence montre que $B$ l’emporte strictement pour les tailles 3 à 6. En taille 2, le permanent vaut $a_0^2+ba_1$. Les deux dispositions $a_0=3$ et $\{b,a_1\}=\{1,2\}$ donnent le maximum 11.
+
+## 6. Combien perd-on si la sous-diagonale est plus petite ?
+
+**Théorème.** Soit $M$ une matrice admissible dont la sous-diagonale vaut $b\le n$. Pour $n\ge8$, on a
+
+$$
+\frac{\operatorname{per}(A)-\operatorname{per}(M)}{n^n}
+\ \ge\ \frac{59\,547\,135}{16\,777\,216}.
+$$
+
+L’égalité a lieu exactement pour $n=8$ et $M=B$. Le coefficient est donc optimal. Cette comparaison ne porte pas sur les réarrangements de la première ligne qui gardent $b=n+1$.
+
+**Démonstration.** Pour $n\ge9$, on peut renforcer le calcul des cinq gains de la section 5. Si $F(k)$ est le polynôme de degré six obtenu dans cette section, on a
+
+$$
+\begin{aligned}
+34F(k)-32(k+9)^6={}&818k^6+36\,012k^5+632\,212k^4\\
+ &+5\,529\,986k^3+24\,090\,466k^2\\
+ &+41\,815\,812k+186\,124>0.
+\end{aligned}
+$$
+
+Les gains dépassent donc $\tfrac{35}{34}H_{n-1}$. Après déduction du coût et puisque $B$ domine $M$, il reste
+
+$$
+34\big(\operatorname{per}(A)-\operatorname{per}(M)\big)>H_{n-1}.
+$$
+
+Pour $n\ge11$, on minore chaque terme de $H_{n-1}$ à l’aide d’une seule récurrence auxiliaire. Soit $R_0=1$ et
+
+$$
+R_{k+1}=\sum_{i=0}^k 11^i\max(11-i,0)R_{k-i}.
+$$
+
+Ces poids servent uniquement à la comparaison. Divisés par $11^{i+1}$, ils valent $\max(1-i/11,0)$. Pour chacune des deux candidates, le poids d’indice $i$ divisé par $n^{i+1}$ vaut au moins $\max(1-i/n,0)$. Une induction dans la récurrence donne donc $P_k/n^k,Q_k/n^k\ge R_k/11^k$.
+
+La suite $R_k/11^k$ est croissante au sens large grâce au premier terme de la récurrence. Les onze produits $R_i R_{10-i}$ pour $0\le i\le10$ ont pour minimum $4\,439\,531\,866\,000$, supérieur à $171\cdot11^{10}=4\,435\,299\,606\,771$. Il en résulte pour $i+j\ge10$ que $R_iR_j\ge171\cdot11^{i+j}$. On peut en effet diminuer les indices jusqu’à ce que leur somme soit 10. Chacun des $n$ termes de $H_{n-1}$ vaut donc au moins $171n^{n-1}$.
+
+Ainsi, pour $n\ge11$, la perte dépasse $171n^n/34>5n^n$. La récurrence vérifie directement la borne $5n^n$ pour $n=9,10$. Il ne reste que la taille 8. D’après le tableau, la perte face à $B$ y est de $59\,547\,135$ et $8^8=16\,777\,216$. La section 4 exclut toute autre matrice admissible avec $b\le8$ atteignant le score de $B$.
 
 ## Correspondance avec Lean
 
-* [Matrix.lean](../Conjectures/Matrix.lean) donne la matrice explicite et déduit sa récurrence de `Matrix.permanent`, défini par la somme sur les permutations.
-* [Permanent.lean](../Conjectures/Permanent.lean) démontre (1) sous la forme `compare`, la réduction par `topCase` et `lowerCase`, puis la comparaison finale par `hgrowth`, `firstThree`, `big` et `finalist`.
-* `HT.maximumPermanent` démontre à la fois que la disposition annoncée est admissible et qu'elle domine toute autre disposition admissible.
+* [Matrix.lean](../Conjectures/Matrix.lean) donne la matrice explicite et déduit sa récurrence de la somme sur les permutations de Mathlib.
+* [Permanent.lean](../Conjectures/Permanent.lean) établit la réduction aux deux candidates, puis la comparaison stricte avec les lemmes `telescope`, `fiveBonuses` et `finalistStrict`.
+* [Unique.lean](../Conjectures/Unique.lean) traite les cas d’égalité. `HT.uniqueMaximumPermanent` identifie les valeurs de toute la première ligne et de la sous-diagonale. `HT.existsUniqueOptimal` énonce l’unicité directement sur les matrices de Mathlib pour les tailles à partir de 3.
+* [Margin.lean](../Conjectures/Margin.lean) donne la borne optimale, son témoin en taille 8 et la caractérisation du cas d’égalité.

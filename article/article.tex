@@ -1,0 +1,404 @@
+\input{style}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Polyominos homométriques et permanents\\[4pt] extrémaux de matrices de Hessenberg--Toeplitz\par}
+\vspace{12pt}
+{\large Emile Bunel Horriere\par}
+\vspace{5pt}
+{\small 11 décembre 2026 \quad$\cdot$\quad Version 2.0.0 \quad$\cdot$\quad \doi{10.5281/zenodo.25107722}}
+\end{center}
+\medskip
+\begin{quotation}\small
+\noindent\textbf{Résumé.}
+Nous étudions deux questions indépendantes issues de l'OEIS. Pour chaque aire $n\ge32$, nous construisons deux polyominos non congruents de même covariogramme. Une paire de 22 cases suffit à réfuter le critère de factorisation proposé pour A402915. Le nombre de formes libres admettant un partenaire est au moins $2\cdot5^{\lfloor(n-41)/7\rfloor}$ dès $n=41$. Pour A403328, nous déterminons tous les maximisateurs du permanent. Pour $n\ge8$, le choix d'une sous-diagonale inférieure à $n+1$ coûte au moins $(59\,547\,135/8^8)\,n^n$ sur le permanent. L'égalité n'est possible qu'en taille 8. Les démonstrations sont formalisées en Lean~4.
+
+\medskip
+\noindent\textbf{Abstract.}
+For each $n\ge32$ we construct two noncongruent $n$-cell polyominoes with identical discrete covariograms. A 22-cell pair refutes the proposed factorization criterion for OEIS A402915. For $n\ge41$ at least $2\cdot5^{\lfloor(n-41)/7\rfloor}$ free polyominoes admit a partner. Independently, we classify all maximizers in the upper Hessenberg--Toeplitz permanent problem A403328 and show that the loss from choosing a smaller subdiagonal is at least $(59\,547\,135/8^8)\,n^n$ for $n\ge8$. This bound is sharp. Both results are formalized in Lean~4.
+\end{quotation}
+
+\section*{Introduction}
+Le covariogramme d'un ensemble fini de cases donne, pour chaque déplacement, le nombre de cases qui se recouvrent. Deux ensembles de même covariogramme sont dits \emph{homométriques}. Le retournement d'un facteur du polynôme d'un ensemble est un procédé classique pour former de telles paires \cite{rs}. Benassi, Bianchi et D'Ercole \cite{bbd} étudient notamment la taille minimale d'une paire non congruente. La question de Giavarina dos Santos \cite{oeisp} porte, elle, sur l'ensemble des aires possibles. Si les deux facteurs sont des sommes de monômes à coefficients unitaires, leur produit évalué en $(1,1)$ fait apparaître une factorisation de l'aire. L'emploi d'un facteur signé de valeur $1$ en $(1,1)$ lève cette contrainte. Nous construisons ainsi une paire pour chacune des aires de 41 à 47. Une opération ajoutant sept cases admet cinq décalages possibles à chaque étape. Le décompte exige de distinguer les formes obtenues même après échange des axes.
+
+La seconde question concerne l'arrangement de $1,\ldots,n+1$ sur les diagonales d'une matrice de Hessenberg--Toeplitz supérieure. Sik a conjecturé la valeur du maximum à partir de la taille 7 \cite{oeism}. McBratney \cite{mc} en a donné une preuve avant le dépôt de la première version de cette note \cite{vone}. Dans la seconde partie, nous étudions les cas d'égalité et l'écart au maximum. La comparaison repose sur une convolution de permanents de blocs principaux. Elle réduit le problème à deux matrices qui échangent les deux plus grandes valeurs. Cinq termes de la convolution suffisent à les départager dès la taille 9.
+
+\medskip
+\noindent{\small\textit{Mots-clés.} Polyomino, homométrie, covariogramme discret, permanent, matrice de Hessenberg--Toeplitz, vérification formelle.}
+\newpage
+
+\section{Polyominos de même covariogramme}
+Un polyomino est une partie finie non vide $P$ de $\Z^2$, connexe pour l'adjacence par les côtés. Son aire est $|P|$. Deux polyominos sont congruents si l'un se déduit de l'autre par une translation et une des huit symétries du carré. Un polyomino \emph{libre} est une classe pour cette relation. Pour $u\in\Z^2$, posons
+\[
+ c_P(u)=|P\cap(P+u)|=\#\{(p,q)\in P^2:p-q=u\}.
+\]
+La suite \oeis{A402915} compte les classes libres de taille $n$ ayant un représentant $P$ pour lequel il existe $Q$ de même covariogramme, distinct de $P+t$ et de $-P+t$ pour tout $t\in\Z^2$. Notons ce nombre $a(n)$. Le critère proposé dans \cite{oeisp} est
+\[
+ a(n)>0\quad\Longleftrightarrow\quad n=rs\quad\text{pour des entiers }r,s\ge3.
+\]
+
+\begin{thm}\label{tpoly}
+Il existe une paire homométrique non congruente pour chaque aire $n\ge32$, ainsi que pour $n\in\{20,21,22,24,25,26,27,28,30\}$. De plus,
+\begin{equation}\label{lower}
+ a(n)\ \ge\ 2\cdot5^{\lfloor(n-41)/7\rfloor}\qquad(n\ge41).
+\end{equation}
+\end{thm}
+
+\subsection{Un contre-exemple de 22 cases}
+\begin{center}\includegraphics[width=.73\linewidth]{pair22.pdf}\end{center}
+\figlabel{1}{Les deux polyominos de 22 cases. Les coordonnées commencent en haut à gauche. L'abscisse croît vers la droite et l'ordonnée vers le bas.}
+
+Codons une case $(i,j)$ par $X^iY^j$ et une forme par la somme de ses monômes. Les deux dessins s'obtiennent en développant $P=Fh$ et $Q=Fg$, avec
+\begin{align*}
+ F&=X^4(1+X)+Y(X^2+XY+Y^2)(1+X+X^2),\\
+ h&=X^4+(1-X)Y+Y^2,\qquad
+ g=X^4+(X^4-X^3)Y+Y^2 .
+\end{align*}
+Pour $D^*=D(X^{-1},Y^{-1})$, on a $g=X^4Y^2h^*$, donc $PP^*=QQ^*$. Le coefficient d'exposant $u$ dans ces produits vaut le covariogramme en $u$.
+
+Les formes sont connexes. Le rectangle englobant de dimensions $10\times6$ interdit l'échange des axes. Les rangées extrêmes ont respectivement deux et trois cases, ce qui fixe le sens vertical. Les deux cases en haut à droite fixent le sens horizontal. La deuxième rangée distingue alors les formes. Comme $22=2\cdot11$, la nécessité du critère est réfutée.
+\newpage
+
+\subsection{Sept paires initiales et une extension de sept cases}
+Pour $m\ge1$, posons $S_m=1+X+\cdots+X^{m-1}$, $T=S_{11}+X^4S_3$ et
+\[
+ h=1-X^3+X^7,\qquad g=1-X^4+X^7=X^7h^*.
+\]
+Comme $h(1)=g(1)=1$, l’aire sera donnée par $F_r(1,1)$. Pour chaque $r\in[41,47]\cap\Z$, la table donne les coefficients de $F_r=\sum_{j=0}^3 f_jY^j$. On forme $P_r=F_rh$ et $Q_r=F_rg$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$r$ & $f_0$ & $f_1$ & $f_2$ & $f_3$\\
+\midrule
+$41,42$ & $S_7$ & $X^2 S_7$ & $T$ & $X^{-1}S_{r-28}$\\
+$43$ & $S_7$ & $X^2 S_7$ & $T$ & $X^{-2}S_{15}$\\
+$44,\ldots,47$ & $S_7$ & $X^{-2}T$ & $X^{-3}S_{13}$ & $X^{-1}S_{r-34}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Les coefficients des produits sont dans $\{0,1\}$. Pour le vérifier, les supports de $S_mh$ et $S_mg$, pour $m\ge7$, sont respectivement
+\begin{align*}
+ &[0,2]\cup[7,m-1]\cup[m+3,m+6],\\
+ &[0,3]\cup[7,m-1]\cup[m+4,m+6],
+\end{align*}
+où les intervalles sont entiers et un intervalle inversé est vide. Le support de $Th$ est $[0,2]\cup[4,6]\cup[10,17]$, celui de $Tg$ son reflet par $x\mapsto17-x$. On lit donc les quatre rangées de chaque forme sans ambiguïté. La somme de leurs tailles vaut $r$. Les contrôles finis de connexité et de voisinage sont explicités en annexe.
+
+\begin{lem}\label{extend}
+À partir de l’une des sept paires initiales, on peut répéter l’opération suivante. Pour tout $e\in\{-2,-1,0,1,2\}$, la substitution
+\begin{equation}\label{ext}
+ F\ \longmapsto\ S_7+X^eYF
+\end{equation}
+donne une nouvelle paire homométrique connexe, d'aire augmentée de sept.
+\end{lem}
+\begin{proof}
+Les supports des rangées d'ordonnée zéro sont toujours
+\[
+ U=[0,2]\cup[10,13],\qquad V=[0,3]\cup[11,13].
+\]
+On translate chaque forme de $(e,1)$, puis on ajoute $U$ ou $V$ à l'ordonnée zéro. Aucun recouvrement n'est possible. Chacun des deux blocs ajoutés touche son homologue de la rangée précédente car il a au moins trois cases et $|e|\le2$. Enfin, l'identité $hh^*=gg^*$ demeure valable quel que soit le facteur commun $F$.
+\end{proof}
+La construction atteint toute aire $n\ge41$ en écrivant $n=r+7k$, où $41\le r\le47$. Il faut encore montrer que les choix distincts donnent des formes libres distinctes.
+\newpage
+
+\subsection{Décompte à toutes les symétries près}
+\begin{center}
+\includegraphics[width=.97\linewidth]{pair58.pdf}
+\end{center}
+\figlabel{2}{Deux formes de 58 cases issues de $r=44$ avec les décalages successifs $-1$ et $2$. Les deux rangées ajoutées apparaissent en vert.}
+
+\begin{lem}\label{regular}
+Chaque forme engendrée par les sept paires initiales vérifie les deux propriétés suivantes.
+\begin{enumerate}
+\item Toute case appartient à un segment horizontal de trois cases consécutives.
+\item Si une rangée non vide existe plus loin dans un sens vertical donné, la rangée immédiatement voisine dans ce sens contient une case à distance horizontale au plus deux de la case considérée.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+Pour les quatorze formes initiales, on applique les tests de l'annexe aux intervalles de la page précédente. Dans \eqref{ext}, les blocs de la nouvelle rangée ont chacun au moins trois cases. Entre les rangées zéro et un, les cases correspondantes sont à distance horizontale $|e|\le2$ dans les deux sens. Toutes les autres relations de voisinage sont préservées par translation.
+\end{proof}
+
+\begin{proof}[Démonstration du théorème~\ref{tpoly}]
+Fixons $r,k$. On a deux choix de côté et $5^k$ mots de décalages. À translation près, la première case de la rangée zéro fixe l'origine. Cette rangée identifie le côté. Tant qu’il reste des extensions, l'abscisse minimale de la rangée un donne le dernier décalage. On efface la rangée zéro et on recommence.
+
+Si les axes gardent leur rôle, le sens vertical est fixé car la dernière rangée a une étendue strictement supérieure à 13, contre 13 pour la première. Un reflet horizontal des abscisses aurait la forme $x\mapsto13-x$. Les rangées suivantes imposeraient des décalages opposés. Après effacement et recentrage, la même réflexion relierait les deux formes précédentes. Or les deux formes initiales ont sur leur dernière rangée les mêmes extrémités $x,z$, avec $x+z>13$. Le reflet de $z$ serait donc à gauche de $x$.
+
+Supposons les axes échangés. L'étendue verticale $3+k$ doit alors être au moins 13. En particulier, les trois premières rangées sont des copies décalées de la même bande. Par le lemme~\ref{regular}(1) appliqué avant l'échange, les cases $(0,0)$ et $(13,0)$ de la forme obtenue se prolongent verticalement jusqu'à l'ordonnée 2. Les trois bandes sont donc alignées. Soit $j=2$ pour $U$ et $j=3$ pour $V$. Appliqué à $(j,0)$ dans le sens de $(13,0)$, le lemme~\ref{regular}(2) après échange des axes impose une case d'abscisse $j+1$ et d'ordonnée 0, 1 ou 2. Les trois bandes y sont vides.
+
+Les $2\cdot5^k$ formes sont donc deux à deux non congruentes. Chacune a un partenaire de même mot. Les autres aires de l'énoncé sont traitées en annexe.
+\end{proof}
+\newpage
+\section{Permanents de matrices de Hessenberg--Toeplitz}
+Pour $n\ge2$, choisissons une permutation $(b,a_0,\ldots,a_{n-1})$ de $1,\ldots,n+1$. Elle définit une matrice admissible $M$, indexée de 0 à $n-1$, par
+\[
+ M_{ij}=\begin{cases}
+ a_{j-i}& j\ge i,\\
+ b&j=i-1,\\
+ 0&j<i-1.
+ \end{cases}
+ \qquad
+ \per M=\sum_{\sigma\in\mathfrak S_n}\prod_{i=0}^{n-1} M_{i,\sigma(i)}.
+\]
+Deux matrices joueront un rôle particulier. Elles ne diffèrent que par l'échange de la diagonale principale et de la sous-diagonale.
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+Matrice & Sous-diagonale $b$ & Première ligne\\
+\midrule
+$A$ & $n+1$ & $n,\ n-1,\ \ldots,\ 1$\\
+$B$ & $n$ & $n+1,\ n-1,\ \ldots,\ 1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thm}[Classification]\label{max}
+Pour $n\ge3$, le permanent est maximal pour une seule matrice admissible. C'est $B$ si $3\le n\le6$, puis $A$ si $n\ge7$. Pour $n=2$, le maximum est $11$ et s'obtient exactement lorsque $a_0=3$.
+\end{thm}
+Ainsi \oeis{A403328}$(n)=$ \oeis{A403267}$(n)$ pour $n\ge7$, comme l'a démontré McBratney \cite{mc}. La question de l'unicité exige de suivre les cas d'égalité dans la comparaison. Nous déterminerons aussi le coût du choix $b\le n$.
+
+\begin{thm}[Écart optimal]\label{gap}
+Pour toute matrice admissible $M$ de taille $n\ge8$ dont la sous-diagonale vérifie $b\le n$,
+\begin{equation}\label{constante}
+ \frac{\per A-\per M}{n^n}\ \ge\ \frac{59\,547\,135}{16\,777\,216}.
+\end{equation}
+L'égalité a lieu si et seulement si $n=8$ et $M=B$.
+\end{thm}
+
+\subsection{Une identité de comparaison}
+Soit $P_m$ le permanent du bloc principal supérieur gauche de taille $m$, avec $P_0=1$. Si la première ligne choisit la colonne $i$, les colonnes $0,\ldots,i-1$ imposent successivement les lignes $1,\ldots,i$. Chacune apporte un facteur $b$. Le bloc restant donne
+\begin{equation}\label{rec}
+ u_i=b^ia_i,\qquad P_{m+1}=\sum_{i=0}^m u_iP_{m-i}\qquad(0\le m<n).
+\end{equation}
+Pour une seconde matrice de poids $v_i$ et de permanents $Q_m$, posons $H_m=\sum_{j=0}^m P_jQ_{m-j}$. En isolant l'une ou l'autre extrémité de la convolution, on obtient
+\[
+ H_{m+1}=Q_{m+1}+\sum_{i=0}^m u_iH_{m-i}
+         =P_{m+1}+\sum_{i=0}^m v_iH_{m-i}.
+\]
+En particulier,
+\begin{equation}\label{compare}
+ Q_n-P_n=\sum_{i=0}^{n-1}(v_i-u_i)H_{n-1-i}.
+\end{equation}
+\newpage
+
+\subsection{Réduction aux deux matrices et cas d'égalité}
+\begin{lem}\label{poids}
+Supposons que $0<d\le u_0+v_0$ et que $Q_{k+1}\ge dQ_k$ pour $1\le k<n$. Alors les poids $w_i=d^iH_{n-1-i}$, $0\le i<n$, sont positifs et décroissants au sens large. Seuls les deux derniers peuvent être égaux.
+\end{lem}
+\begin{proof}
+On a $H_1=u_0+v_0\ge dH_0$. Pour $1\le k<n$, la première expression de $H_{k+1}$ donne par récurrence
+\[
+ H_{k+1}-dH_k=Q_{k+1}-dQ_k+
+ \sum_{i=0}^{k-1}u_i(H_{k-i}-dH_{k-i-1})+u_kH_0>0.
+\]
+Le dernier terme est strictement positif. Les autres sont positifs ou nuls.
+\end{proof}
+Si $D_k=\sum_{i<k}(y_i-x_i)\ge0$ pour $1\le k\le n$, posons $w_n=0$. Une sommation par parties donne
+\begin{equation}\label{prefix}
+ \sum_{i=0}^{n-1}(y_i-x_i)w_i=\sum_{k=1}^n D_k(w_{k-1}-w_k)\ge0.
+\end{equation}
+L'égalité impose $D_k=0$ en chaque indice de décroissance stricte.
+
+\entete{Cas $b=n+1$.} Comparons $M$ à $A$ avec $d=n+1$ et $v_i=(n+1)^i(n-i)$. On a $u_0+v_0\ge d$ et $v_{i+1}\ge v_i$ pour $0\le i<n-1$. Pour $1\le k<n$, il vient
+\[
+ Q_{k+1}=nQ_k+\sum_{i=0}^{k-1}v_{i+1}Q_{k-1-i}\ge(n+1)Q_k.
+\]
+Appliquons \eqref{prefix} à $x_i=a_i$ et $y_i=n-i$. Les $k$ plus grands entiers de $1,\ldots,n$ ont une somme au moins égale à celle des $k$ premiers $a_i$. Ainsi \eqref{compare} donne $\per M\le\per A$.
+
+\entete{Cas $b\le n$.} Comparons $M$ à $B$ avec $d=n$, $c=(n+1,n-1,\ldots,1)$ et $v_i=n^ic_i$. Le terme $c_0Q_k$ suffit au lemme~\ref{poids}. Pour $i\ge1$, on a $nb^i\le bn^i$. Il suffit donc de comparer $x=(na_0,ba_1,\ldots,ba_{n-1})$ à $y=nc$, car $nu_iH_{n-1-i}\le x_iw_i$ et $nv_iH_{n-1-i}=y_iw_i$.
+
+On a $x_0\le y_0$. Pour $2\le k\le n$, soit $S=\sum_{i<k}(n-i)$. Les $k+1$ valeurs $b,a_0,\ldots,a_{k-1}$ étant distinctes, leur somme est au plus $n+1+S$. Donc
+\begin{align*}
+ \sum_{i<k}x_i&= b\sum_{i<k}a_i+(n-b)a_0\le b(S+n+1-b)+(n-b)(n+1)\\
+ &= n(S+1)+(n-b)(n+b-S)\le n(S+1)=\sum_{i<k}y_i .
+\end{align*}
+En effet, si $b<n$, alors $S\ge2n-1\ge n+b$. D'où $\per M\le\per B$.
+
+\entete{Égalité pour $n\ge3$.} Si $b<n$, la borne sur $nb^i$ est stricte pour $i=n-1$. Sinon, dans chacun des deux cas, $w_0>w_1$ impose la première entrée de la candidate en cas d'égalité. Alors $H_1$ vaut $2n$ ou $2(n+1)$, donc $H_1>d$. Tous les poids décroissent strictement. Par \eqref{prefix}, toutes les sommes initiales coïncident et la ligne est déterminée.
+\newpage
+
+\subsection{Comparaison des deux permanents}
+Prenons désormais $P$ pour $B$ et $Q$ pour $A$. Notons $\Delta_n=\per A-\per B$. Le terme d'indice zéro dans \eqref{compare} est négatif. Tous les autres sont positifs et
+\begin{equation}\label{gain}
+ \Delta_n=-H_{n-1}+\sum_{i=1}^{n-1}(n-i)\big((n+1)^i-n^i\big)H_{n-1-i}.
+\end{equation}
+
+\begin{lem}\label{tel}
+Pour $0\le i<n$, on a $(n-i)H_{n-1}\le n(2n)^i H_{n-1-i}$.
+\end{lem}
+\begin{proof}
+Si $u_{j+1}\le d u_j$ pour tout $0\le j<n-1$, la récurrence \eqref{rec} donne $P_{k+1}\le(u_0+d)P_k$ en séparant le terme d'indice zéro. On peut prendre $d=n-1$ pour $B$ et $d=n$ pour $A$, car
+\[
+ n(n-j-1)\le(n-1)(n-j),\qquad (n+1)(n-j-1)\le n(n-j).
+\]
+Pour $B$, le poids initial $n+1$ renforce la première inégalité à $j=0$. Les deux suites ont donc des rapports successifs au plus égaux à $2n$.
+
+Dans $(k+1)H_{k+1}$, écrivons $k+1=j+(k+1-j)$ devant le produit $P_jQ_{k+1-j}$. Appliquons la borne à $P_j$ dans la première somme et à $Q_{k+1-j}$ dans la seconde. Après décalage d'indice, il vient
+\[
+ (k+1)H_{k+1}\le2n\sum_{j=0}^k\big((j+1)+(k+1-j)\big)P_j Q_{k-j}
+ =2n(k+2)H_k .
+\]
+On itère cette inégalité de $k=n-2$ jusqu'à $k=n-1-i$.
+\end{proof}
+
+\entete{Les cinq premiers termes positifs.} Pour $n\ge9$, gardons dans \eqref{gain} les indices $1$ à $5$ et appliquons le lemme~\ref{tel}. Avec $k=n-9$, on obtient
+\[
+ \frac{\Delta_n}{H_{n-1}}\ge\frac{F(k)}{32n^6},\qquad
+ F(k)=\sum_{i=1}^5(2n)^{5-i}(n-i)^2\big((n+1)^i-n^i\big)-32n^6 .
+\]
+Un développement donne l'identité
+\begin{align*}
+ 34F(k)-32(k+9)^6
+ &=818k^6+36\,012k^5+632\,212k^4+5\,529\,986k^3\\
+ &\quad +24\,090\,466k^2+41\,815\,812k+186\,124>0 .
+\end{align*}
+Ainsi $34\Delta_n>H_{n-1}$ pour $n\ge9$. Les autres signes se lisent dans la table suivante, calculée par \eqref{rec}. McBratney~\cite{mc} donne déjà les écarts pour $7\le n\le10$ dans sa table \emph{Finite cases}.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & $\per A$ & $\per B$ & $\Delta_n$\\
+\midrule
+3 & $91$ & $121$ & $-30$\\
+4 & $1\,726$ & $2\,053$ & $-327$\\
+5 & $42\,665$ & $46\,981$ & $-4\,316$\\
+6 & $1\,293\,244$ & $1\,347\,343$ & $-54\,099$\\
+7 & $46\,313\,751$ & $46\,306\,233$ & $7\,518$\\
+8 & $1\,911\,086\,344$ & $1\,851\,539\,209$ & $59\,547\,135$\\
+9 & $89\,231\,521\,149$ & $84\,338\,982\,820$ & $4\,892\,538\,329$\\
+10 & $4\,649\,674\,348\,144$ & $4\,308\,296\,085\,411$ & $341\,378\,262\,733$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Pour $n=2$, les trois choix de $a_0=1,2,3$ donnent respectivement $7,7,11$ pour $a_0^2+ba_1$. Ceci achève la preuve du théorème~\ref{max}.
+\newpage
+
+\subsection{Une minoration uniforme de la convolution}
+\begin{proof}[Démonstration du théorème~\ref{gap}]
+La meilleure matrice avec $b\le n$ est $B$. Il suffit donc de minorer $\Delta_n/n^n$. La table donne la valeur annoncée pour $n=8$. Nous allons montrer que ce quotient dépasse 5 pour toute taille supérieure.
+
+Pour $n\ge11$, introduisons la suite auxiliaire $R_0=1$,
+\begin{equation}\label{reference}
+ R_{k+1}=\sum_{i=0}^k11^i\max(11-i,0)\,R_{k-i}.
+\end{equation}
+Divisons la récurrence \eqref{rec} par $n^{k+1}$. Le coefficient de $P_{k-i}/n^{k-i}$ devient $u_i/n^{i+1}$. Pour chacune des deux candidates et $0\le i<n$,
+\[
+ \frac{\min(u_i,v_i)}{n^{i+1}}\ge 1-\frac{i}{n}\ge
+ \max\left(1-\frac{i}{11},0\right).
+\]
+Le dernier terme est le coefficient correspondant dans \eqref{reference} divisée par $11^{k+1}$. Les coefficients étant positifs ou nuls, on obtient par récurrence
+\[
+ P_k/n^k,\ Q_k/n^k\ \ge\ R_k/11^k\qquad (0\le k\le n).
+\]
+Le terme $i=0$ de \eqref{reference} montre que $R_k/11^k$ est croissante au sens large. Il suffit alors de calculer les onze premiers termes de $R$ pour obtenir
+\[
+ \min_{0\le i\le10}R_iR_{10-i}
+ =4\,439\,531\,866\,000>171\cdot11^{10}=4\,435\,299\,606\,771.
+\]
+Pour $i+j\ge10$, diminuons les indices jusqu'à ce que leur somme soit 10. Par monotonie des quotients, $R_iR_j\ge171\cdot11^{i+j}$. Chacun des $n$ termes de $H_{n-1}$ est donc au moins $171n^{n-1}$. Par la comparaison précédente,
+\[
+ \frac{\Delta_n}{n^n}>\frac{H_{n-1}}{34n^n}\ge\frac{171}{34}>5 .
+\]
+Pour $n=9$ et $10$, on lit directement $\Delta_n>5n^n$ dans la table. Enfin $8^8=16\,777\,216$ et $\Delta_8/8^8<5$. L'unicité de $B$ dans la classe $b\le8$ donne le seul cas d'égalité.
+\end{proof}
+
+\subsection{Portée des deux résultats}
+Pour les polyominos, $32$ est un seuil suffisant. Les paires de l'annexe ne constituent pas une classification des petites aires. En particulier, leur liste ne prouve aucune impossibilité pour une aire absente. La borne \eqref{lower} dénombre des classes distinctes ayant chacune un partenaire, sans compter les orientations comme des formes supplémentaires.
+
+Pour les matrices, le théorème~\ref{gap} porte sur la meilleure valeur accessible si le plus grand entier est exclu de la sous-diagonale. Il ne détermine pas le deuxième plus grand permanent parmi toutes les matrices admissibles. Les permutations de la première ligne qui conservent $b=n+1$ ne sont soumises qu'à la comparaison stricte du théorème~\ref{max}.
+
+\newpage
+\appendix
+\section{Certificats pour les petites aires}
+Chaque entrée de la table code un polyomino. Les rangées sont écrites de haut en bas et séparées par des virgules. Pour la rangée $j$, on donne en hexadécimal l'entier $\sum_{(i,j)\in P}2^i$, en plaçant l'abscisse zéro à gauche. Ainsi \texttt{300} représente $2^8+2^9$ et donne la première rangée de la figure~1.
+
+\begin{center}
+\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.20}
+\fontsize{9}{10}\selectfont
+\begin{tabular}{@{}rll@{}}
+\toprule
+$n$ & $P$ & $Q$\\
+\midrule
+20 & \texttt{60,F0,F6,9F,9} & \texttt{90,F0,F9,6F,6}\\
+21 & \texttt{3F,2,3F,2,7E,4} & \texttt{10,3F,10,3F,20,7E}\\
+22 & \texttt{300,190,F4,7E,7,7} & \texttt{300,340,1F0,FC,46,7}\\
+24 & \texttt{7F,2,7F,2,FE,4} & \texttt{20,7F,20,7F,40,FE}\\
+25 & \texttt{F,2,F,2,F,2,F,2,1E,4} & \texttt{4,F,4,F,4,F,4,F,8,1E}\\
+26 & \texttt{780,3C0,178,3C,1D,1F} & \texttt{780,780,3D0,170,3C,1F}\\
+27 & \texttt{FF,2,FF,2,1FE,4} & \texttt{40,FF,40,FF,80,1FE}\\
+28 & \texttt{3F,2,3F,2,3F,2,7E,4} & \texttt{10,3F,10,3F,10,3F,20,7E}\\
+30 & \texttt{1FF,2,1FF,2,3FE,4} & \texttt{80,1FF,80,1FF,100,3FE}\\
+\addlinespace[3pt]
+32 & \texttt{7F,2,7F,2,7F,2,FE,4} & \texttt{20,7F,20,7F,20,7F,40,FE}\\
+33 & \texttt{3FF,2,3FF,2,7FE,4} & \texttt{100,3FF,100,3FF,200,7FE}\\
+34 & \texttt{80,180,80,1F0,F8,28,38,6F,20,74,3C} & \texttt{A0,1F0,30,38,3E,B,28,7F,C,4,C}\\
+35 & \texttt{3F,2,3F,2,3F,2,3F,2,7E,4} & \texttt{10,3F,10,3F,10,3F,10,3F,20,7E}\\
+36 & \texttt{7FF,2,7FF,2,FFE,4} & \texttt{200,7FF,200,7FF,400,FFE}\\
+37 & \texttt{3C0,384,396,3F3,1F,5D,7C} & \texttt{F0,2D0,3CC,3FC,307,117,1F}\\
+38 & \texttt{80,180,80,1D0,F8,18,8,1D,3F,20,38,3A,1E} & \texttt{A0,1F0,30,10,3A,1F,3,1,3F,2E,E,2,6}\\
+39 & \texttt{FFF,2,FFF,2,1FFE,4} & \texttt{400,FFF,400,FFF,800,1FFE}\\
+40 & \texttt{1FF,2,1FF,2,1FF,2,3FE,4} & \texttt{80,1FF,80,1FF,80,1FF,100,3FE}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\entete{Vérification des dix-huit paires.} Pour chaque ligne du tableau, on décode les deux ensembles de cases et on effectue les trois opérations suivantes.
+\begin{enumerate}
+\item À partir d'une case, ajouter successivement les voisines par un côté qui appartiennent à l'ensemble. Le nombre de cases atteintes et le cardinal de l'ensemble valent tous deux $n$, pour $P$ comme pour $Q$.
+\item Pour chacun des $n^2$ couples ordonnés de cases, incrémenter un compteur indexé par leur différence. Les deux tables de compteurs sont identiques, y compris au vecteur nul.
+\item Pour chacun des huit changements d'axes $(x,y)\mapsto(\pm x,\pm y)$ ou $(x,y)\mapsto(\pm y,\pm x)$, soustraire à l'image de $P$ les minima de ses deux coordonnées. Aucun des huit ensembles normalisés n'est égal à $Q$, déjà normalisé.
+\end{enumerate}
+Ces tests établissent la partie finie du théorème~\ref{tpoly}. Les lignes $22$, $26$, $34$, $37$ et $38$ contredisent chacune le critère proposé. Il en va de même de toute aire première $p\ge37$ par le même théorème.
+
+\entete{Vérification des sept paires initiales.} On utilise les intervalles de la section 1.2 pour les quatre rangées de chacune des quatorze formes et le même test de connexité. Chaque composante horizontale a au moins trois cases. Pour deux rangées successives de supports $I,J$, on vérifie les deux inclusions
+\[
+ I\subseteq J+\{-2,-1,0,1,2\},\qquad J\subseteq I+\{-2,-1,0,1,2\}.
+\]
+Il suffit d'élargir chaque intervalle de deux unités à ses extrémités puis de réunir les intervalles qui se touchent. On obtient les deux propriétés du lemme~\ref{regular}.
+\newpage
+
+\section{Formalisation et reproductibilité}
+Les sources et cette note sont déposées sous le même DOI. Les énoncés suivants précisent la correspondance entre les résultats et les objets de Lean~4.
+
+\entete{Polyominos.} Les cases sont des couples d'entiers. La preuve formelle compare les multiplicités des différences de cases. Les identités de polynômes de Laurent de la section~1 donnent une description complémentaire de la construction. Les théorèmes \code{Polyomino.allLargeStrong} et \code{Polyomino.almostAll} établissent l'existence des paires non congruentes. La borne \eqref{lower} est formalisée par \code{Polyomino.freeLowerBound}. Toute famille de $m$ représentants couvrant les classes qui admettent un partenaire doit satisfaire la borne inférieure sur $m$.
+
+\entete{Matrices.} Le fichier \code{Matrix.lean} déduit \eqref{rec} de la définition de \code{Matrix.permanent} comme somme sur les permutations. Le théorème \code{HT.existsUniqueOptimal} établit l'unicité. Les résultats \code{HT.sharpGap} et \code{HT.sharpGapEquality} donnent \eqref{constante} et son cas d'égalité, après élimination des dénominateurs.
+
+\entete{Reproduction.} L'archive fixe Lean et Mathlib à la version 4.24.0. Après installation des dépendances indiquées dans le fichier \code{README.md}, la commande \code{./verify.sh} compile les preuves, contrôle les axiomes transitifs de 23 énoncés et exécute deux programmes indépendants de calcul exact en Python. L'audit n'autorise que \code{propext}, \code{Classical.choice} et \code{Quot.sound}.
+
+\entete{Contributions.} La recherche des exemples, la construction des preuves, la formalisation et la rédaction ont été réalisées avec OpenAI Codex. Plusieurs agents ont participé aux calculs et à la contre-lecture. Cette version n'a pas fait l'objet d'une évaluation par des pairs humains.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{rs} J. Rosenblatt et P. D. Seymour.
+\emph{The structure of homometric sets}.
+SIAM Journal on Algebraic and Discrete Methods \textbf{3} (1982), 343--350.
+\doi{10.1137/0603035}.
+
+\bibitem{bbd} C. Benassi, G. Bianchi et G. D'Ercole.
+\emph{Covariogram of non-convex sets}. Mathematika \textbf{56} (2010), 267--284, théorème 1.4.
+\href{https://arxiv.org/abs/1003.4122}{arXiv:1003.4122}.
+
+\bibitem{oeisp} P. T. Giavarina dos Santos.
+\oeis{A402915}, \emph{The On-Line Encyclopedia of Integer Sequences}.
+\href{https://github.com/oeis/oeisdata/blob/4b879c092d1032513473cedff0fd13570e1b8241/seq/A402/A402915.seq}{Version consultée le 11 décembre 2026}.
+
+\bibitem{oeism} S. Spezia. \oeis{A403328} et \oeis{A403267}, \emph{The On-Line Encyclopedia of Integer Sequences}.
+\href{https://github.com/oeis/oeisdata/blob/4b879c092d1032513473cedff0fd13570e1b8241/seq/A403/A403328.seq}{Conjecture de F. Sik du 10 décembre 2026}.
+
+\bibitem{mc} M. McBratney.
+\emph{A proof that OEIS A403328(n) = A403267(n) for all $n\ge7$}.
+Version 1.1, Zenodo, 11 décembre 2026, lemme B et table \emph{Finite cases}.
+\doi{10.5281/zenodo.25092096}.
+
+\bibitem{vone} E. Bunel Horriere.
+\emph{A 41-cell counterexample to OEIS A402915 and a proof of the maximum permanent conjecture A403328 in Lean 4}.
+Version 1.0.0, Zenodo, 11 décembre 2026.
+\doi{10.5281/zenodo.25106912}.
+\end{thebibliography}
+\endgroup
+
+\medskip
+\noindent{\footnotesize © 2026 Emile Bunel Horriere. \href{https://creativecommons.org/licenses/by/4.0/deed.fr}{Licence Creative Commons Attribution 4.0 International.}}
+\end{document}

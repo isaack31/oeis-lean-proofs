@@ -87,5 +87,25 @@ theorem maximumPermanent (n : ℕ) (hn : 7 ≤ n) :
   rw [formula, formula]
   exact maximum n b a hn v
 
+/-- All assignments whose subdiagonal is at most n lose by more than
+H_(n−1)/34, hence by more than n^n/34. -/
+theorem permanentGap (n b : ℕ) (a : Seq) (hn : 9 ≤ n) (v : Valid n b a) (hb : b ≤ n) :
+    n^n ≤ H (B n) (A n) (n-1) ∧
+    H (B n) (A n) (n-1) <
+      34 * ((ht n (n+1) (best n)).permanent - (ht n b a).permanent) := by
+  refine ⟨Hlower n (by omega), ?_⟩
+  rw [formula, formula]
+  change H (B n) (A n) (n-1) < 34 * (perm (A n) n - perm (W b a) n)
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 2 ≤ n by omega)
+  have : perm (W b a) (m+2) ≤ perm (B (m+2)) (m+2) := lowerCase v hb
+  have := bigGap m hn
+  rw [show m+2-1 = m+1 by omega]
+  omega
+
+theorem permanentMargin (n b : ℕ) (a : Seq) (hn : 9 ≤ n) (v : Valid n b a) (hb : b ≤ n) :
+    (ht n b a).permanent + n^n / 34 < (ht n (n+1) (best n)).permanent := by
+  obtain ⟨lo, hi⟩ := permanentGap n b a hn v hb
+  omega
+
 #print axioms maximumPermanent
 end HT

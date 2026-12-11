@@ -1,0 +1,35 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,geometry,graphicx,xcolor,fancyhdr}
+\usepackage{hyperref}
+\geometry{top=28mm,bottom=26mm,left=29mm,right=29mm,headheight=15pt,headsep=13pt}
+\definecolor{ink}{HTML}{182C40}
+\definecolor{accent}{HTML}{184F62}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,pdftitle={Polyominos homométriques et permanents extrémaux de matrices de Hessenberg–Toeplitz},pdfauthor={Emile BUNEL HORRIERE},pdfsubject={OEIS A402915 et A403328. Version 2.0.0}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape E. Bunel Horriere}
+\fancyhead[R]{\footnotesize\itshape Polyominos homométriques et permanents extrémaux}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{5pt plus 2pt}
+\setlength{\belowdisplayshortskip}{6pt plus 2pt}
+\raggedbottom
+\renewcommand{\proofname}{Démonstration}
+\renewcommand{\refname}{Références}
+\newtheorem{thm}{Théorème}
+\newtheorem{lem}[thm]{Lemme}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollaire}
+\DeclareMathOperator{\per}{per}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\figlabel}[2]{\par\smallskip\noindent\begin{minipage}{\linewidth}\small\textsc{Figure #1.} #2\end{minipage}\par\medskip}
+\newcommand{\entete}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\newcommand{\lead}[1]{\par\noindent\textbf{#1}\enspace}
+\newcommand{\oeis}[1]{\href{https://oeis.org/#1}{#1}}

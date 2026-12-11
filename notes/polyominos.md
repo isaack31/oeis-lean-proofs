@@ -2,6 +2,8 @@
 
 **Réfutation de la condition nécessaire de [A402915](https://oeis.org/A402915).** La question est de savoir pour quelles aires on peut retrouver deux formes différentes à partir des mêmes nombres de recouvrements.
 
+**Prolongement.** La [construction générale](famille.md) fournit une paire à 22 cases et pour toute aire à partir de 32, avec exclusion des huit symétries. La paire de 41 cases décrite ici est celle de la [première version publiée](https://doi.org/10.5281/zenodo.25106912).
+
 ## Ce qui était conjecturé
 
 Un polyomino est un ensemble fini de cases du quadrillage, connexe par les côtés. Pour un déplacement entier $u$, on compte les cases communes à la forme et à sa copie décalée de $u$.

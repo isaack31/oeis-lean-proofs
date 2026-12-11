@@ -287,6 +287,14 @@ theorem bgrow (n i : ℕ) : n*perm (B n) i ≤ perm (B n) (i+1) := by
     rw [step, show B n 0 = n+1 by simp [B,W,alt]]
     exact le_trans (Nat.mul_le_mul_right _ (Nat.le_succ n)) (Nat.le_add_left _ _)
 
+theorem bestPrefix {n a} (v : Valid n (n+1) a) (k) (hk : k ≤ n) :
+    ∑ i ∈ range k, a i ≤ ∑ i ∈ range k, best n i :=
+  topSum a n k hk (by
+    intro i hi
+    have := v.bound i (by omega)
+    have := v.away i (by omega)
+    omega) (fun i hi j hj => v.inj i (by omega) j (by omega))
+
 /-- If b = n + 1, the decreasing first row dominates any other row. -/
 theorem topCase {m a} (v : Valid (m+1) (m+1+1) a) :
     perm (W (m+1+1) a) (m+1) ≤ perm (A (m+1)) (m+1) := by
@@ -298,59 +306,114 @@ theorem topCase {m a} (v : Valid (m+1) (m+1+1) a) :
     simp [A, W, best]
     omega
   have t := major a (best (m+1)) (fun i => (m+1+1)^i * h (m-i)) (m+1)
-    (fun k hk => topSum a (m+1) k hk (by
-      intro i hi
-      have := v.bound i (by omega)
-      have := v.away i (by omega)
-      omega) (fun i hi j hj => v.inj i (by omega) j (by omega)))
+    (bestPrefix v)
     (down g (show m < m+1 by omega))
   simpa only [conv, A, W, h, mul_assoc, mul_comm, mul_left_comm] using t
 
-/-- If b ≤ n, the alternate matrix B dominates every admissible matrix. -/
-theorem lowerCase {m b a} (v : Valid (m+1) b a) (hb : b ≤ m+1) :
-    perm (W b a) (m+1) ≤ perm (B (m+1)) (m+1) := by
-  apply compare
+/-- Scale once for both the weak and strict comparisons with B. At the
+last index the inequality is strict if n ≥ 3 and b < n, since H₀ = 1. -/
+theorem lowerComparison {m b a} (v : Valid (m+1) b a) (hb : b ≤ m+1) :
+    perm (W b a) (m+1) ≤ perm (B (m+1)) (m+1) ∧
+    (3 ≤ m+1 → b < m+1 → perm (W b a) (m+1) < perm (B (m+1)) (m+1)) := by
   let n := m+1
   let h := H (W b a) (B n)
   have g : ∀ k < n, n * h k ≤ h (k+1) := by
     refine grows ?_ (fun i _ _ => bgrow n i)
     simp [W,B,alt]
     omega
-  have t := major (scaled n b a) (fun i => n * alt n i)
-    (fun i => n^i * h (m-i)) n (fun k hk => otherPrefix v hb hk)
-    (down g (show m < n by unfold n; omega))
-  apply Nat.le_of_mul_le_mul_left _ (show 0 < n by exact Nat.succ_pos _)
-  apply le_trans _ (le_trans t _)
-  · unfold conv
-    rw [mul_sum]
-    apply sum_le_sum
-    intro i _
-    change n * ((b^i * a i) * h (m-i)) ≤ scaled n b a i * (n^i * h (m-i))
+  let left : Seq := fun i => n * (W b a i * h (m-i))
+  let right : Seq := fun i => scaled n b a i * (n^i * h (m-i))
+  have pointwise (i) (_ : i ∈ range n) : left i ≤ right i := by
     cases i with
-    | zero => simp [scaled,mul_assoc]
+    | zero => simp [left,right,W,scaled,mul_assoc]
     | succ i =>
-      simp only [scaled, Nat.succ_ne_zero, if_false, pow_succ]
+      simp only [left,right,W,scaled,Nat.succ_ne_zero,if_false,pow_succ]
       have hp := Nat.pow_le_pow_left (show b ≤ n from hb) i
       calc
         _ ≤ n * ((n^i * b * a (i+1)) * h (m-(i+1))) := by gcongr
         _ = _ := by ring
-  · exact le_of_eq (by simp only [conv, B, W, n, h, mul_sum, mul_assoc, mul_comm, mul_left_comm])
+  have bound : ∑ i ∈ range n, right i ≤ n * conv (B n) h m := by
+    refine le_trans (major (scaled n b a) (fun i => n * alt n i)
+      (fun i => n^i * h (m-i)) n (fun k hk => otherPrefix v hb hk)
+      (down g (show m < n by unfold n; omega))) ?_
+    exact le_of_eq (by simp only [conv,B,W,n,h,mul_sum,mul_assoc,mul_comm,mul_left_comm])
+  have total : n * conv (W b a) h m = ∑ i ∈ range n, left i := by
+    rw [conv,mul_sum]
+  constructor
+  · apply compare
+    exact Nat.le_of_mul_le_mul_left (total.le.trans ((sum_le_sum pointwise).trans bound))
+      (Nat.succ_pos m)
+  · intro hn lt
+    have last : left m < right m := by
+      have hp : b^(m-1) < n^(m-1) := Nat.pow_lt_pow_left lt (by omega)
+      have eq : ∀ x : ℕ, x^m = x^(m-1) * x := by
+        intro x
+        rw [← pow_succ, Nat.sub_add_cancel (by omega)]
+      simp only [left,right,scaled,if_neg (by omega : m ≠ 0),W,eq b,eq n,Nat.sub_self,
+        h,hzero,mul_one]
+      calc
+        _ < n * (n^(m-1) * b * a m) :=
+          Nat.mul_lt_mul_of_pos_left
+            (Nat.mul_lt_mul_of_pos_right (Nat.mul_lt_mul_of_pos_right hp v.sub.1)
+              (v.bound m (by omega)).1) (Nat.succ_pos m)
+        _ = _ := by ring
+    have strict := sum_lt_sum pointwise ⟨m,mem_range.mpr (Nat.lt_succ_self m),last⟩
+    have gap := Nat.lt_of_mul_lt_mul_left (total.trans_lt (strict.trans_le bound))
+    unfold h n at gap
+    have := hstep (W b a) (B (m+1)) m
+    have := hstep' (W b a) (B (m+1)) m
+    omega
 
-theorem upper (u : Seq) (d : ℕ) (u0 : u 0 ≤ d)
-    (hu : ∀ i, u (i+1) ≤ d * u i) (k) :
-    perm u (k+1) ≤ (2*d)*perm u k := by
+theorem lowerCase {m b a} (v : Valid (m+1) b a) (hb : b ≤ m+1) :
+    perm (W b a) (m+1) ≤ perm (B (m+1)) (m+1) :=
+  (lowerComparison v hb).1
+
+/-- If the weights grow by a factor at most d, the permanent grows by a
+factor at most u₀ + d. Both candidates satisfy u₀ + d = 2n. -/
+theorem upperRatio (u : Seq) (d : ℕ) (hu : ∀ i, u (i+1) ≤ d * u i) (k) :
+    perm u (k+1) ≤ (d+u 0)*perm u k := by
   rw [expansion]
   cases k with
-  | zero => simp; omega
+  | zero => simp
   | succ k =>
-    rw [step, two_mul, add_mul]
-    apply Nat.add_le_add _ (Nat.mul_le_mul_right _ u0)
+    rw [step, add_mul]
+    apply Nat.add_le_add_right
     rw [expansion]
     unfold conv
     rw [mul_sum]
     exact sum_le_sum fun i _ => by
       rw [← mul_assoc]
       exact Nat.mul_le_mul_right _ (hu i)
+
+theorem upperA (n i : ℕ) : perm (A n) (i+1) ≤ 2*n*perm (A n) i := by
+  have ratio (j : ℕ) : A n (j+1) ≤ n*A n j := by
+    simp only [A, W, best, pow_succ]
+    rw [mul_assoc, mul_left_comm n]
+    apply Nat.mul_le_mul_left
+    by_cases h : j < n
+    · have eq : n-j = (n-(j+1))+1 := by omega
+      rw [eq, mul_add, add_mul]
+      omega
+    · simp [Nat.sub_eq_zero_of_le (by omega : n ≤ j+1)]
+  simpa only [show A n 0 = n by simp [A,W,best], two_mul] using upperRatio (A n) n ratio i
+
+theorem upperB (n i : ℕ) (hn : 1 ≤ n) : perm (B n) (i+1) ≤ 2*n*perm (B n) i := by
+  have ratio (j : ℕ) : B n (j+1) ≤ (n-1)*B n j := by
+    simp only [B, W, alt, pow_succ, Nat.succ_ne_zero, if_false, add_zero]
+    rw [mul_assoc, mul_left_comm (n-1)]
+    apply Nat.mul_le_mul_left
+    by_cases h : j < n
+    · have eq : n-j = (n-(j+1))+1 := by omega
+      apply le_trans _ (Nat.mul_le_mul_left _ (Nat.le_add_right _ _))
+      have en : n-1+1 = n := by omega
+      rw [eq, mul_add, mul_one]
+      have hmul := congrArg (fun x => x * (n-(j+1))) en
+      simp only [add_mul,one_mul] at hmul
+      omega
+    · simp [Nat.sub_eq_zero_of_le (by omega : n ≤ j+1)]
+  have eq : n-1+B n 0 = 2*n := by simp [B,W,alt]; omega
+  rw [← eq]
+  exact upperRatio (B n) (n-1) ratio i
 
 def wt (p : Seq) : Seq := fun i => i * p i
 
@@ -377,96 +440,138 @@ theorem balance (p q : Seq) (m) :
     _ = (i+(m-i)) * (p i * q (m-i)) := by ring
     _ = _ := by rw [e]
 
-/-- Bound consecutive coefficients of H near index n by weighting each
-summand in the convolution by its two indices in turn. -/
-theorem hgrowth (n k : ℕ) (hn : 20 ≤ n) (hk : n ≤ k+4) :
-    4 * H (B n) (A n) (k+1) ≤ 9 * n * H (B n) (A n) k := by
-  let c := 2*(n+1)
+/-- A bound for H at every index, keeping the factors that telescope. -/
+theorem hgrowth (n k : ℕ) (hn : 1 ≤ n) :
+    (k+1) * H (B n) (A n) (k+1) ≤ 2*n*(k+2) * H (B n) (A n) k := by
   let p := perm (B n)
   let q := perm (A n)
-  have hp : ∀ i, p (i+1) ≤ c * p i := by
-    apply upper _ (n+1) (by simp [B,W,alt])
-    intro i
-    simp only [B,W,alt,pow_succ,Nat.succ_ne_zero,if_false]
-    rw [mul_comm (n+1), mul_assoc, mul_assoc]
-    apply Nat.mul_le_mul_left
-    rw [mul_comm n]
-    apply Nat.mul_le_mul <;> omega
-  have hq : ∀ i, q (i+1) ≤ c * q i := by
-    apply upper _ (n+1) (by simp [A,W,best])
-    intro i
-    simp only [A,W,best,pow_succ]
-    rw [mul_comm (n+1), mul_assoc, mul_assoc]
-    apply Nat.mul_le_mul_left
-    rw [mul_comm (n+1)]
-    apply Nat.mul_le_mul <;> omega
-  have w := Nat.add_le_add (weighted p q c hp k) (weighted q p c hq k)
+  have w := Nat.add_le_add (weighted p q (2*n) (fun i => upperB n i hn) k)
+    (weighted q p (2*n) (upperA n) k)
   rw [balance, comm q p k] at w
-  have r : (k+1)*conv p q (k+1) ≤ c*(k+2)*conv p q k := by
-    linarith only [w, congrArg (fun x => c*x) (balance p q k)]
-  have coeff : 4*c*(k+2) ≤ 9*n*(k+1) := by
-    unfold c
-    have hk16 : 16 ≤ k := by omega
-    linarith only [hn, hk16, Nat.mul_le_mul_right k hn, Nat.mul_le_mul_left n hk16]
-  change 4 * conv p q (k+1) ≤ 9*n * conv p q k
-  apply Nat.le_of_mul_le_mul_left _ (Nat.succ_pos k)
-  linarith only [Nat.mul_le_mul_left 4 r, Nat.mul_le_mul_right (conv p q k) coeff]
+  change (k+1)*conv p q (k+1) ≤ 2*n*(k+2)*conv p q k
+  linarith only [w, congrArg (fun x => 2*n*x) (balance p q k)]
 
-/-- The first three gains pay for the loss on the main diagonal. -/
-theorem firstThree (n x y z w : ℕ) (hn : 20 ≤ n)
-    (hy : 4*x ≤ 9*n*y) (hz : 4*y ≤ 9*n*z) (hw : 4*z ≤ 9*n*w) :
-    x ≤ (n-1)*y + (n-2)*(2*n+1)*z + (n-3)*(3*n^2+3*n+1)*w := by
-  have t : 20*x ≤ 19*n*y + 36*n^2*z + 51*n^3*w := by
-    linarith only [hy, Nat.mul_le_mul_left n hz, Nat.mul_le_mul_left (n^2) hw,
-      Nat.zero_le (n^3*w)]
-  apply Nat.le_of_mul_le_mul_left _ (show 0 < 20 by decide)
-  apply le_trans t
-  have a : 19*n ≤ 20*(n-1) := by omega
-  have b : 36*n^2 ≤ 20*(n-2)*(2*n+1) := by
-    linarith only [Nat.mul_le_mul_right n (show 18*n ≤ 20*(n-2) by omega), Nat.zero_le (n-2)]
-  have c : 51*n^3 ≤ 20*(n-3)*(3*n^2+3*n+1) := by
-    linarith only [Nat.mul_le_mul_right (n^2) (show 17*n ≤ 20*(n-3) by omega),
-      Nat.zero_le ((n-3)*n), Nat.zero_le (n-3)]
-  linarith only [Nat.mul_le_mul_right y a, Nat.mul_le_mul_right z b, Nat.mul_le_mul_right w c]
+theorem telescope (n i : ℕ) (hn : 1 ≤ n) (hi : i < n) :
+    (n-i) * H (B n) (A n) (n-1) ≤ n*(2*n)^i * H (B n) (A n) (n-1-i) := by
+  induction i with
+  | zero => simp
+  | succ i ih =>
+    have step := hgrowth n (n-1-(i+1)) hn
+    rw [show n-1-(i+1)+1 = n-1-i by omega, show n-1-(i+1)+2 = n-i by omega] at step
+    apply Nat.le_of_mul_le_mul_left _ (show 0 < n-i by omega)
+    rw [pow_succ]
+    calc
+      _ = (n-1-i)*((n-i)*H (B n) (A n) (n-1)) := by
+        rw [show n-(i+1) = n-1-i by omega]; ring
+      _ ≤ (n-1-i)*(n*(2*n)^i * H (B n) (A n) (n-1-i)) :=
+        Nat.mul_le_mul_left _ (ih (by omega))
+      _ = n*(2*n)^i * ((n-1-i)*H (B n) (A n) (n-1-i)) := by ring
+      _ ≤ n*(2*n)^i * (2*n*(n-i)*H (B n) (A n) (n-1-(i+1))) := Nat.mul_le_mul_left _ step
+      _ = _ := by ring
 
-/-- For n = k + 4 ≥ 20, the tail is nonnegative term by term. -/
-theorem big (k : ℕ) (hn : 20 ≤ k+4) : perm (B (k+4)) (k+4) ≤ perm (A (k+4)) (k+4) := by
-  apply compare
-  let n := k+4
-  let h := H (B n) (A n)
-  have bound : h (k+3) ≤ (n-1)*h (k+2) + (n-2)*(2*n+1)*h (k+1)
-        + (n-3)*(3*n^2+3*n+1)*h k :=
-    firstThree n _ _ _ _ hn (hgrowth n (k+2) hn (by unfold n;omega))
-      (hgrowth n (k+1) hn (by unfold n;omega)) (hgrowth n k hn (by unfold n;omega))
-  change conv (B n) h (k+3) ≤ conv (A n) h (k+3)
-  have tailBound : conv (tail (tail (tail (tail (B n))))) h (k-1) ≤
-      conv (tail (tail (tail (tail (A n))))) h (k-1) := by
+/-- Contribution of index j+1. Index zero is the sole loss. -/
+def bonus (n j : ℕ) := ((n+1)^(j+1) - n^(j+1)) * (n-(j+1))
+def scaledBonus (n j : ℕ) := (2*n)^(4-j) * bonus n j * (n-(j+1))
+
+theorem bonus_eq (n j : ℕ) : B n (j+1) + bonus n j = A n (j+1) := by
+  simp only [bonus, A, B, best, alt, W, Nat.succ_ne_zero, if_false, add_zero]
+  rw [← add_mul, Nat.add_sub_of_le (Nat.pow_le_pow_left (Nat.le_succ n) _)]
+
+set_option maxHeartbeats 1500000 in
+/-- Clearing denominators and shifting by 9 leaves a polynomial with
+positive coefficients. This avoids real analysis and rounded estimates. -/
+theorem fiveBonuses (n : ℕ) (hn : 9 ≤ n) :
+    35 * (n*(2*n)^5) < 34 * ∑ j ∈ range 5, scaledBonus n j := by
+  let old := fun j => (2*n)^(4-j) * B n (j+1) * (n-(j+1))
+  apply Nat.lt_of_add_lt_add_left (n := 34 * ∑ j ∈ range 5, old j)
+  rw [← mul_add, ← sum_add_distrib]
+  have add (j) : old j + scaledBonus n j =
+      (2*n)^(4-j) * A n (j+1) * (n-(j+1)) := by
+    rw [← bonus_eq]
+    unfold old scaledBonus
+    ring
+  simp_rw [add]
+  obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le hn
+  unfold old
+  rw [Nat.add_comm 9 k]
+  norm_num [Finset.sum_range_succ, A, B, W, alt, best, Nat.add_sub_assoc]
+  linarith only [Nat.zero_le k, Nat.zero_le (k^2), Nat.zero_le (k^3),
+    Nat.zero_le (k^4), Nat.zero_le (k^5), Nat.zero_le (k^6)]
+
+/-- Each of the n summands is at least n^(n−1), by retaining only
+the product along the main diagonal of each block. -/
+theorem Hlower (n : ℕ) (hn : 1 ≤ n) : n^n ≤ H (B n) (A n) (n-1) := by
+  have grow (u : Seq) (hu : n ≤ u 0) (k : ℕ) : n^k ≤ perm u k := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [pow_succ', expansion, conv, sum_range_succ', Nat.sub_zero]
+      exact le_trans (Nat.mul_le_mul hu ih) (Nat.le_add_left _ _)
+  have lower : (∑ _ ∈ range (n-1+1), n^(n-1)) ≤ H (B n) (A n) (n-1) := by
     apply sum_le_sum
-    intro i _
-    apply Nat.mul_le_mul_right
-    simp only [tail, A,B,W,alt,best,Nat.succ_ne_zero,if_false,add_zero]
-    exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (Nat.le_succ n) _)
-  have ee (u : Seq) : conv u h (k+3) =
-      conv (tail (tail (tail (tail u)))) h (k-1) +
-      u 3*h k + u 2*h (k+1) + u 1*h (k+2) + u 0*h (k+3) := by
-    rw [step, step, step, show k = k-1+1 by omega] -- split the last term as well
-    simp only [step _ _ (k-1), Nat.add_sub_cancel, tail]
-  rw [ee, ee]
-  have small : B n 3*h k + B n 2*h (k+1) + B n 1*h (k+2) + B n 0*h (k+3) ≤
-      A n 3*h k + A n 2*h (k+1) + A n 1*h (k+2) + A n 0*h (k+3) := by
-    simp only [A, B, W, best, alt, pow_zero, pow_one, Nat.sub_zero, if_true,
-      show (1:ℕ) ≠ 0 by decide, show (2:ℕ) ≠ 0 by decide, show (3:ℕ) ≠ 0 by decide,
-      if_false, add_zero]
-    linarith only [bound]
-  simp only [add_assoc] at small ⊢
-  exact Nat.add_le_add tailBound small
+    intro i hi
+    have eq : n^(n-1) = n^i * n^(n-1-i) := by
+      rw [← pow_add, Nat.add_sub_of_le (mem_range_succ_iff.mp hi)]
+    rw [eq]
+    exact Nat.mul_le_mul (grow (B n) (by simp [B,W,alt]) _) (grow (A n) (by simp [A,W,best]) _)
+  simpa [sum_const, Nat.sub_add_cancel hn, ← pow_succ'] using lower
 
-set_option maxHeartbeats 1000000 in
-theorem finalist (n : ℕ) (hn : 7 ≤ n) : perm (B n) n ≤ perm (A n) n := by
-  by_cases large : 20 ≤ n
-  · have := big (n-4) (by omega)
-    rwa [Nat.sub_add_cancel (by omega : 4 ≤ n)] at this
+theorem pay (n : ℕ) (hn : 9 ≤ n) :
+    35 * H (B n) (A n) (n-1) <
+      34 * ∑ j ∈ range (n-1), bonus n j * H (B n) (A n) (n-1-(j+1)) := by
+  let h := H (B n) (A n)
+  have ph : 0 < h (n-1) := lt_of_lt_of_le (Nat.pow_pos (by omega)) (Hlower n (by omega))
+  apply lt_of_lt_of_le _ (Nat.mul_le_mul_left 34 (sum_le_sum_of_subset (range_mono (by omega : 5 ≤ n-1))))
+  apply Nat.lt_of_mul_lt_mul_left (a := n*(2*n)^5)
+  rw [mul_left_comm _ 35, ← mul_assoc 35, mul_left_comm _ 34]
+  apply lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right (fiveBonuses n hn) ph)
+  rw [mul_assoc 34]
+  apply Nat.mul_le_mul_left
+  rw [sum_mul,mul_sum]
+  refine sum_le_sum fun j hj => ?_
+  have hj' := mem_range.mp hj
+  have tel := telescope n (j+1) (by omega) (by omega)
+  calc
+    _ = (2*n)^(4-j) * bonus n j * ((n-(j+1)) * h (n-1)) := by rw [scaledBonus, mul_assoc]
+    _ ≤ (2*n)^(4-j) * bonus n j * (n*(2*n)^(j+1) * h (n-1-(j+1))) :=
+      Nat.mul_le_mul_left _ tel
+    _ = _ := by
+      rw [show 5 = (4-j)+(j+1) by omega, pow_add]
+      unfold h
+      ring
+
+theorem bigGap (m : ℕ) (hn : 9 ≤ m+2) :
+    34 * perm (B (m+2)) (m+2) + H (B (m+2)) (A (m+2)) (m+1) < 34 * perm (A (m+2)) (m+2) := by
+  let n := m+2
+  let h := H (B n) (A n)
+  have cost : 35 * h (m+1) < 34 * ∑ j ∈ range (m+1), bonus n j * h (m-j) := by
+    simpa [n,h,Nat.sub_sub] using pay (m+2) hn
+  have gap : 34 * conv (B n) h (m+1) + h (m+1) < 34 * conv (A n) h (m+1) := by
+    have e : tail (A n) = fun j => tail (B n) j + bonus n j :=
+      funext fun j => (bonus_eq n j).symm
+    rw [step, step (A n), e, show B n 0 = n+1 by simp [B,W,alt],
+      show A n 0 = n by simp [A,W,best]]
+    simp only [conv,add_mul,sum_add_distrib,one_mul]
+    omega
+  change 34 * perm (B (m+2)) (m+1+1) + H (B (m+2)) (A (m+2)) (m+1) < 34 * perm (A (m+2)) (m+1+1)
+  unfold h n at gap
+  have := hstep (B (m+2)) (A (m+2)) (m+1)
+  have := hstep' (B (m+2)) (A (m+2)) (m+1)
+  omega
+
+theorem bigStrict (m : ℕ) (hn : 9 ≤ m+2) :
+    perm (B (m+2)) (m+2) < perm (A (m+2)) (m+2) := by
+  have := bigGap m hn
+  omega
+
+theorem finalistStrict (n : ℕ) (hn : 7 ≤ n) : perm (B n) n < perm (A n) n := by
+  by_cases large : 9 ≤ n
+  · have := bigStrict (n-2) (by omega)
+    rwa [Nat.sub_add_cancel (by omega : 2 ≤ n)] at this
   · interval_cases n <;> decide +kernel
+
+theorem finalist (n : ℕ) (hn : 7 ≤ n) : perm (B n) n ≤ perm (A n) n :=
+  (finalistStrict n hn).le
 
 theorem maximum (n b : ℕ) (a : Seq) (hn : 7 ≤ n) (v : Valid n b a) :
     perm (W b a) n ≤ perm (A n) n := by
