@@ -1,0 +1,442 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,geometry,graphicx,xcolor,fancyhdr}
+\usepackage{hyperref}
+\geometry{top=28mm,bottom=26mm,left=29mm,right=29mm,headheight=15pt,headsep=13pt}
+\definecolor{ink}{HTML}{182C40}
+\definecolor{accent}{HTML}{184F62}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,pdftitle={Homometric polyominoes and extremal permanents of Hessenberg-Toeplitz matrices},pdfauthor={Emile BUNEL HORRIERE},pdfsubject={OEIS A402915 and A403328. English translation of version 2.0.0}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape E. Bunel Horriere}
+\fancyhead[R]{\footnotesize\itshape Homometric polyominoes and extremal permanents}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{5pt plus 2pt}
+\setlength{\belowdisplayshortskip}{6pt plus 2pt}
+\raggedbottom
+\renewcommand{\proofname}{Proof}
+\renewcommand{\refname}{References}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\DeclareMathOperator{\per}{per}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\figlabel}[2]{\par\smallskip\noindent\begin{minipage}{\linewidth}\small\textsc{Figure #1.} #2\end{minipage}\par\medskip}
+\newcommand{\entete}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\newcommand{\lead}[1]{\par\noindent\textbf{#1}\enspace}
+\newcommand{\oeis}[1]{\href{https://oeis.org/#1}{#1}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Homometric polyominoes and extremal\\[4pt] permanents of Hessenberg--Toeplitz matrices\par}
+\vspace{12pt}
+{\large Emile Bunel Horriere\par}
+\vspace{5pt}
+{\small English translation, 12 December 2026\quad$\cdot$\quad \href{https://doi.org/10.5281/zenodo.25107722}{French original, v2.0.0}}
+\end{center}
+\medskip
+\begin{quotation}\small
+
+
+
+
+\noindent\textbf{Abstract.}
+For each $n\ge32$ we construct two noncongruent $n$-cell polyominoes with identical discrete covariograms. A 22-cell pair refutes the proposed factorization criterion for OEIS A402915. For $n\ge41$ at least $2\cdot5^{\lfloor(n-41)/7\rfloor}$ free polyominoes admit a partner. Independently, we classify all maximizers in the upper Hessenberg--Toeplitz permanent problem A403328 and show that the loss from choosing a smaller subdiagonal is at least $(59\,547\,135/8^8)\,n^n$ for $n\ge8$. This bound is sharp. Both results are formalized in Lean~4.
+\end{quotation}
+
+\section*{Introduction}
+The discrete covariogram of a set of cells records the number of cells it shares with each of its translates. Two sets with the same covariogram are called \emph{homometric}. Reversing a factor of the generating polynomial of a set is a classical way of constructing homometric pairs~\cite{rs}. Benassi, Bianchi and D'Ercole~\cite{bbd} determined the minimum size of a noncongruent pair. Giavarina dos Santos~\cite{oeisp} asked which areas admit a partner.
+
+If both factors of the generating polynomial have coefficients in $\{0,1\}$, evaluation at $(1,1)$ yields a factorization of the area. A signed factor taking the value $1$ at $(1,1)$ removes this constraint. We construct a pair for each area from 41 to 47. At each subsequent step we add seven cells and choose one of five offsets. To count the resulting shapes we must distinguish them even when the coordinate axes are interchanged.
+
+Our second question concerns the arrangement of $1,\ldots,n+1$ on the diagonals of an upper Hessenberg--Toeplitz matrix. Sik conjectured a formula for the maximum permanent from order seven onwards~\cite{oeism}. McBratney~\cite{mc} proved the formula before the first version of this work~\cite{vone} was deposited. We study the equality cases and the gap below the maximum. A convolution of principal block permanents reduces the problem to two matrices that differ only by exchanging the two largest entries. Five positive terms in the comparison suffice to distinguish them from order nine onwards.
+
+The two parts can be read independently. Appendix~A contains the finite certificates for small areas. Appendix~B identifies the corresponding Lean declarations and explains how to reproduce the checks.
+
+\medskip
+\noindent{\small\textit{Keywords.} Polyominoes, homometry, discrete covariogram, permanent, Hessenberg--Toeplitz matrix, formal verification.}\par\medskip\noindent{\small Original paper and proof archive, \doi{10.5281/zenodo.25107722}.}
+\newpage
+
+\section{Polyominoes with the same covariogram}
+A polyomino is a finite nonempty subset $P$ of $\Z^2$ connected by shared edges. Its area is $|P|$. Two polyominoes are congruent if a translation composed with one of the eight symmetries of the square maps one onto the other. A \emph{free polyomino} is a congruence class. For $u\in\Z^2$, put
+\[
+ c_P(u)=|P\cap(P+u)|=\#\{(p,q)\in P^2:p-q=u\}.
+\]
+Let $a(n)$ denote the number of free $n$-cell polyominoes having a representative $P$ for which some polyomino $Q$ with $c_Q=c_P$ differs from both $P+t$ and $-P+t$ for every $t\in\Z^2$. This is \oeis{A402915}. The proposed criterion~\cite{oeisp} is
+\[
+ a(n)>0\quad\Longleftrightarrow\quad n=rs\quad\text{for some integers }r,s\ge3.
+\]
+
+\begin{thm}\label{tpoly}
+A noncongruent homometric pair exists for every area $n\ge32$ and for $n\in\{20,21,22,24,25,26,27,28,30\}$. Moreover,
+\begin{equation}\label{lower}
+ a(n)\ \ge\ 2\cdot5^{\lfloor(n-41)/7\rfloor}\qquad(n\ge41).
+\end{equation}
+\end{thm}
+
+\subsection{A 22-cell counterexample}
+\begin{center}\includegraphics[width=.73\linewidth]{pair22.pdf}\end{center}
+\figlabel{1}{Two polyominoes of area 22. In each grid the origin is the upper left cell. The first coordinate increases to the right and the second downwards.}
+
+Represent a cell $(i,j)$ by $X^iY^j$ and a shape by the sum of its monomials. The shapes in Figure~1 are the supports of $P=Fh$ and $Q=Fg$, where
+\begin{align*}
+ F&=X^4(1+X)+Y(X^2+XY+Y^2)(1+X+X^2),\\
+ h&=X^4+(1-X)Y+Y^2,\qquad
+ g=X^4+(X^4-X^3)Y+Y^2 .
+\end{align*}
+Writing $D^*=D(X^{-1},Y^{-1})$, we have $g=X^4Y^2h^*$ and hence $PP^*=QQ^*$. The coefficient at exponent $u$ in either product is the corresponding covariogram at $u$.
+
+Both shapes are edge-connected. The $10\times6$ bounding box rules out interchanging the axes. The top and bottom rows contain two and three cells respectively, fixing the vertical orientation. The two cells at the top right fix the horizontal orientation. The second rows are different. Since $22=2\cdot11$, this pair disproves the necessity of the proposed factorization.
+\newpage
+
+\subsection{Seven initial pairs and a seven-cell extension}
+For $m\ge1$ put $S_m=1+X+\cdots+X^{m-1}$, $T=S_{11}+X^4S_3$ and
+\[
+ h=1-X^3+X^7,\qquad g=1-X^4+X^7=X^7h^*.
+\]
+Since $h(1)=g(1)=1$, the area will be $F_r(1,1)$. For each integer $r$ from 41 to 47, the table specifies the coefficients of $F_r=\sum_{j=0}^3 f_jY^j$. Set $P_r=F_rh$ and $Q_r=F_rg$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$r$ & $f_0$ & $f_1$ & $f_2$ & $f_3$\\
+\midrule
+$41,42$ & $S_7$ & $X^2 S_7$ & $T$ & $X^{-1}S_{r-28}$\\
+$43$ & $S_7$ & $X^2 S_7$ & $T$ & $X^{-2}S_{15}$\\
+$44,\ldots,47$ & $S_7$ & $X^{-2}T$ & $X^{-3}S_{13}$ & $X^{-1}S_{r-34}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All coefficients of both products lie in $\{0,1\}$. Indeed, for $m\ge7$ the supports of $S_mh$ and $S_mg$ are, respectively,
+\begin{align*}
+ &[0,2]\cup[7,m-1]\cup[m+3,m+6],\\
+ &[0,3]\cup[7,m-1]\cup[m+4,m+6],
+\end{align*}
+where intervals are integral and a reversed interval is empty. The support of $Th$ is $[0,2]\cup[4,6]\cup[10,17]$ and that of $Tg$ is its reflection under $x\mapsto17-x$. These intervals determine all four rows. Their cardinalities sum to $r$. Appendix~A details the finite checks for connectivity and local adjacency.
+
+\begin{lem}\label{extend}
+Starting from any of the seven initial pairs, one can repeat the following operation. For each $e\in\{-2,-1,0,1,2\}$, the substitution
+\begin{equation}\label{ext}
+ F\ \longmapsto\ S_7+X^eYF
+\end{equation}
+yields a new homometric pair of edge-connected polyominoes with seven additional cells each.
+\end{lem}
+\begin{proof}
+The supports in row zero are always
+\[
+ U=[0,2]\cup[10,13],\qquad V=[0,3]\cup[11,13].
+\]
+Translate each shape by $(e,1)$ and add $U$ or $V$ in row zero. There is no overlap with the translated shape. Each of the two new blocks touches its counterpart in the previous top row, since each contains at least three cells and $|e|\le2$. Finally, $hh^*=gg^*$ gives equality of the covariograms for any common factor $F$.
+\end{proof}
+This construction reaches every area $n\ge41$ by writing $n=r+7k$ with $41\le r\le47$. We must still show that different choices give distinct free polyominoes.
+\newpage
+
+\subsection{Counting up to all symmetries}
+\begin{center}
+\includegraphics[width=.97\linewidth]{pair58.pdf}
+\end{center}
+\figlabel{2}{Two 58-cell shapes obtained from $r=44$ using successive offsets $-1$ and $2$. The two added rows are shown in green.}
+
+\begin{lem}\label{regular}
+Each shape generated from the seven initial pairs has the following properties.
+\begin{enumerate}
+\item Every cell belongs to a horizontal run of three consecutive cells.
+\item If there is a nonempty row further in either vertical direction, the immediately adjacent row in that direction contains a cell at horizontal distance at most two from the given cell.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+For the fourteen initial shapes, apply the checks in Appendix~A to the intervals on the preceding page. In \eqref{ext} each new block contains at least three cells. Corresponding cells in rows zero and one are at horizontal distance $|e|\le2$ in either direction. Translation preserves all other adjacencies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{tpoly}]
+Fix $r,k$. There are two choices of side and $5^k$ words of offsets. Up to translation, the leftmost cell of row zero fixes the origin. That row identifies the side. While extensions remain, the least abscissa in row one recovers the last offset. Delete row zero, translate back and repeat.
+
+If the axes retain their roles, the vertical orientation is fixed because the span of the last row exceeds 13, whereas the first spans 13. A horizontal reversal would act by $x\mapsto13-x$. The next rows would then force opposite offsets. Deleting the top rows and recentering would give the same reflection between the preceding shapes. Yet both initial shapes have the same extreme abscissae $x,z$ in the last row, with $x+z>13$. The reflection of $z$ would lie to the left of $x$.
+
+If the axes are interchanged, the vertical span $3+k$ must be at least 13. The first three rows are therefore shifted copies of the same strip. Lemma~\ref{regular}(1) before the interchange implies that the cells $(0,0)$ and $(13,0)$ in the resulting shape extend vertically to ordinate 2. Hence all three strips are aligned. Take $j=2$ for $U$ and $j=3$ for $V$. Applying Lemma~\ref{regular}(2) after the interchange to $(j,0)$ in the direction of $(13,0)$ forces a cell with abscissa $j+1$ and ordinate 0, 1 or 2. All three strips are empty there.
+
+Thus the $2\cdot5^k$ shapes are pairwise noncongruent. Each has a partner with the same word. Appendix~A handles the remaining areas in the statement.
+\end{proof}
+\newpage
+\section{Permanents of Hessenberg--Toeplitz matrices}
+For $n\ge2$ choose a permutation $(b,a_0,\ldots,a_{n-1})$ of $1,\ldots,n+1$. It defines an admissible matrix $M$, indexed from 0 to $n-1$, with entries and permanent
+\[
+ M_{ij}=\begin{cases}
+ a_{j-i}& j\ge i,\\
+ b&j=i-1,\\
+ 0&j<i-1.
+ \end{cases}
+ \qquad
+ \per M=\sum_{\sigma\in\mathfrak S_n}\prod_{i=0}^{n-1} M_{i,\sigma(i)}.
+\]
+Consider the following two matrices. They differ only by exchanging the main diagonal and the subdiagonal.
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+Matrix & Subdiagonal $b$ & First row\\
+\midrule
+$A$ & $n+1$ & $n,\ n-1,\ \ldots,\ 1$\\
+$B$ & $n$ & $n+1,\ n-1,\ \ldots,\ 1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thm}[Classification]\label{max}
+For $n\ge3$ exactly one admissible matrix maximizes the permanent. It is $B$ for $3\le n\le6$ and $A$ for $n\ge7$. For $n=2$ the maximum is $11$ and is attained exactly when $a_0=3$.
+\end{thm}
+Thus \oeis{A403328}$(n)=$ \oeis{A403267}$(n)$ for $n\ge7$, as proved by McBratney~\cite{mc}. Uniqueness requires tracking equality in the comparisons below. We also quantify the loss incurred by choosing $b\le n$.
+
+\begin{thm}[Sharp gap]\label{gap}
+For every admissible matrix $M$ of order $n\ge8$ with subdiagonal $b\le n$,
+\begin{equation}\label{constante}
+ \frac{\per A-\per M}{n^n}\ \ge\ \frac{59\,547\,135}{16\,777\,216}.
+\end{equation}
+Equality holds if and only if $n=8$ and $M=B$.
+\end{thm}
+
+\subsection{A comparison identity}
+Let $P_m$ denote the permanent of the leading principal block of order $m$, with $P_0=1$. If the first row selects column $i$, columns $0,\ldots,i-1$ force rows $1,\ldots,i$ in succession. Each contributes a factor $b$. The remaining block gives
+\begin{equation}\label{rec}
+ u_i=b^ia_i,\qquad P_{m+1}=\sum_{i=0}^m u_iP_{m-i}\qquad(0\le m<n).
+\end{equation}
+For a second matrix with weights $v_i$ and permanents $Q_m$, put $H_m=\sum_{j=0}^m P_jQ_{m-j}$. Isolating one endpoint of the convolution at a time gives
+\[
+ H_{m+1}=Q_{m+1}+\sum_{i=0}^m u_iH_{m-i}
+         =P_{m+1}+\sum_{i=0}^m v_iH_{m-i}.
+\]
+In particular,
+\begin{equation}\label{compare}
+ Q_n-P_n=\sum_{i=0}^{n-1}(v_i-u_i)H_{n-1-i}.
+\end{equation}
+\newpage
+
+\subsection{Reduction to two matrices and equality cases}
+\begin{lem}\label{poids}
+Suppose $0<d\le u_0+v_0$ and $Q_{k+1}\ge dQ_k$ for $1\le k<n$. The weights $w_i=d^iH_{n-1-i}$ for $0\le i<n$ are positive and nonincreasing. Only the last two can coincide.
+\end{lem}
+\begin{proof}
+We have $H_1=u_0+v_0\ge dH_0$. For $1\le k<n$, the first expression for $H_{k+1}$ gives by induction
+\[
+ H_{k+1}-dH_k=Q_{k+1}-dQ_k+
+ \sum_{i=0}^{k-1}u_i(H_{k-i}-dH_{k-i-1})+u_kH_0>0.
+\]
+The last term is strictly positive and the others are nonnegative.
+\end{proof}
+If $D_k=\sum_{i<k}(y_i-x_i)\ge0$ for $1\le k\le n$, set $w_n=0$. Summation by parts gives
+\begin{equation}\label{prefix}
+ \sum_{i=0}^{n-1}(y_i-x_i)w_i=\sum_{k=1}^n D_k(w_{k-1}-w_k)\ge0.
+\end{equation}
+Equality forces $D_k=0$ at every strict drop in the weights.
+
+\entete{Case $b=n+1$.} Compare $M$ with $A$ using $d=n+1$ and $v_i=(n+1)^i(n-i)$. We have $u_0+v_0\ge d$ and $v_{i+1}\ge v_i$ for $0\le i<n-1$. Thus for $1\le k<n$,
+\[
+ Q_{k+1}=nQ_k+\sum_{i=0}^{k-1}v_{i+1}Q_{k-1-i}\ge(n+1)Q_k.
+\]
+Apply \eqref{prefix} with $x_i=a_i$ and $y_i=n-i$. The sum of the $k$ largest integers in $1,\ldots,n$ is at least the sum of the first $k$ entries $a_i$. Equation~\eqref{compare} gives $\per M\le\per A$.
+
+\entete{Case $b\le n$.} Compare $M$ with $B$ using $d=n$, $c=(n+1,n-1,\ldots,1)$ and $v_i=n^ic_i$. The term $c_0Q_k$ alone suffices for Lemma~\ref{poids}. For $i\ge1$ we have $nb^i\le bn^i$. It suffices to compare $x=(na_0,ba_1,\ldots,ba_{n-1})$ with $y=nc$, since $nu_iH_{n-1-i}\le x_iw_i$ and $nv_iH_{n-1-i}=y_iw_i$.
+
+We have $x_0\le y_0$. For $2\le k\le n$, set $S=\sum_{i<k}(n-i)$. The $k+1$ distinct entries $b,a_0,\ldots,a_{k-1}$ sum to at most $n+1+S$. It follows that
+\begin{align*}
+ \sum_{i<k}x_i&= b\sum_{i<k}a_i+(n-b)a_0\le b(S+n+1-b)+(n-b)(n+1)\\
+ &= n(S+1)+(n-b)(n+b-S)\le n(S+1)=\sum_{i<k}y_i .
+\end{align*}
+Indeed, when $b<n$ we have $S\ge2n-1\ge n+b$. This proves $\per M\le\per B$.
+
+\entete{Equality for $n\ge3$.} If $b<n$, the bound on $nb^i$ is strict at $i=n-1$. Otherwise, in either comparison, $w_0>w_1$ forces $a_0$ to be the candidate's first entry in case of equality. Now $H_1$ is $2n$ or $2(n+1)$, so $H_1>d$. Every drop in the weights is strict. By \eqref{prefix} all prefix sums agree, determining the entire row.
+\newpage
+
+\subsection{Comparing the two permanents}
+From now on let $P$ correspond to $B$ and $Q$ to $A$. Put $\Delta_n=\per A-\per B$. The term of index zero in \eqref{compare} is negative. All other terms are positive, giving
+\begin{equation}\label{gain}
+ \Delta_n=-H_{n-1}+\sum_{i=1}^{n-1}(n-i)\big((n+1)^i-n^i\big)H_{n-1-i}.
+\end{equation}
+
+\begin{lem}\label{tel}
+For $0\le i<n$, we have $(n-i)H_{n-1}\le n(2n)^i H_{n-1-i}$.
+\end{lem}
+\begin{proof}
+If $u_{j+1}\le d u_j$ for $0\le j<n-1$, separating the initial term of \eqref{rec} gives $P_{k+1}\le(u_0+d)P_k$. We can use $d=n-1$ for $B$ and $d=n$ for $A$, since
+\[
+ n(n-j-1)\le(n-1)(n-j),\qquad (n+1)(n-j-1)\le n(n-j).
+\]
+For $B$ the initial weight $n+1$ strengthens the first inequality at $j=0$. Both sequences therefore have successive ratios at most $2n$.
+
+In $(k+1)H_{k+1}$ write $k+1=j+(k+1-j)$ in front of $P_jQ_{k+1-j}$. Apply the ratio bound to $P_j$ in the first sum and to $Q_{k+1-j}$ in the second. Shifting the indices gives
+\[
+ (k+1)H_{k+1}\le2n\sum_{j=0}^k\big((j+1)+(k+1-j)\big)P_j Q_{k-j}
+ =2n(k+2)H_k .
+\]
+Iterate from $k=n-2$ down to $k=n-1-i$.
+\end{proof}
+
+\entete{The first five positive terms.} For $n\ge9$ retain indices $1$ through $5$ in \eqref{gain} and apply Lemma~\ref{tel}. Writing $k=n-9$, we get
+\[
+ \frac{\Delta_n}{H_{n-1}}\ge\frac{F(k)}{32n^6},\qquad
+ F(k)=\sum_{i=1}^5(2n)^{5-i}(n-i)^2\big((n+1)^i-n^i\big)-32n^6 .
+\]
+Expanding gives the identity
+\begin{align*}
+ 34F(k)-32(k+9)^6
+ &=818k^6+36\,012k^5+632\,212k^4+5\,529\,986k^3\\
+ &\quad +24\,090\,466k^2+41\,815\,812k+186\,124>0 .
+\end{align*}
+Hence $34\Delta_n>H_{n-1}$ for $n\ge9$. The remaining signs follow from the table computed by \eqref{rec}. McBratney~\cite{mc} already gives the gaps for $7\le n\le10$ in his \emph{Finite cases} table.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & $\per A$ & $\per B$ & $\Delta_n$\\
+\midrule
+3 & $91$ & $121$ & $-30$\\
+4 & $1\,726$ & $2\,053$ & $-327$\\
+5 & $42\,665$ & $46\,981$ & $-4\,316$\\
+6 & $1\,293\,244$ & $1\,347\,343$ & $-54\,099$\\
+7 & $46\,313\,751$ & $46\,306\,233$ & $7\,518$\\
+8 & $1\,911\,086\,344$ & $1\,851\,539\,209$ & $59\,547\,135$\\
+9 & $89\,231\,521\,149$ & $84\,338\,982\,820$ & $4\,892\,538\,329$\\
+10 & $4\,649\,674\,348\,144$ & $4\,308\,296\,085\,411$ & $341\,378\,262\,733$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $n=2$, the choices $a_0=1,2,3$ give $7,7,11$ respectively for $a_0^2+ba_1$. This completes the proof of Theorem~\ref{max}.
+\newpage
+
+\subsection{A uniform lower bound for the convolution}
+\begin{proof}[Proof of Theorem~\ref{gap}]
+The best matrix with $b\le n$ is $B$. It suffices to bound $\Delta_n/n^n$ from below. The table gives the stated value at $n=8$. We prove that the quotient exceeds 5 at every larger order.
+
+For $n\ge11$ introduce the auxiliary sequence $R_0=1$,
+\begin{equation}\label{reference}
+ R_{k+1}=\sum_{i=0}^k11^i\max(11-i,0)\,R_{k-i}.
+\end{equation}
+Divide recurrence~\eqref{rec} by $n^{k+1}$. The coefficient of $P_{k-i}/n^{k-i}$ becomes $u_i/n^{i+1}$. For both candidates and $0\le i<n$,
+\[
+ \frac{\min(u_i,v_i)}{n^{i+1}}\ge 1-\frac{i}{n}\ge
+ \max\left(1-\frac{i}{11},0\right).
+\]
+The rightmost term is the corresponding coefficient in \eqref{reference} divided by $11^{k+1}$. Since all coefficients are nonnegative, induction gives
+\[
+ P_k/n^k,\ Q_k/n^k\ \ge\ R_k/11^k\qquad (0\le k\le n).
+\]
+The term $i=0$ in \eqref{reference} shows that $R_k/11^k$ is nondecreasing. Computing the first eleven terms of $R$ yields
+\[
+ \min_{0\le i\le10}R_iR_{10-i}
+ =4\,439\,531\,866\,000>171\cdot11^{10}=4\,435\,299\,606\,771.
+\]
+For $i+j\ge10$, decrease the indices until their sum is 10. Monotonicity of the normalized sequence gives $R_iR_j\ge171\cdot11^{i+j}$. Each of the $n$ terms of $H_{n-1}$ is therefore at least $171n^{n-1}$. The preceding comparison gives
+\[
+ \frac{\Delta_n}{n^n}>\frac{H_{n-1}}{34n^n}\ge\frac{171}{34}>5 .
+\]
+For $n=9$ and $10$ the table gives $\Delta_n>5n^n$ directly. Finally $8^8=16\,777\,216$ and $\Delta_8/8^8<5$. Uniqueness of $B$ among matrices with $b\le8$ at order eight gives the only equality case.
+\end{proof}
+
+\subsection{Scope of the results}
+For polyominoes, $32$ is a sufficient threshold. The pairs in Appendix~A do not classify the small areas. In particular, an area missing from the list has not been ruled out by the construction. Bound~\eqref{lower} counts distinct free classes each admitting a partner. Different orientations count only once.
+
+For matrices, Theorem~\ref{gap} concerns the best value attainable when the largest integer is excluded from the subdiagonal. It does not determine the second-largest permanent among all admissible matrices. Rearrangements of the first row that retain $b=n+1$ are covered only by the strict comparison in Theorem~\ref{max}.
+
+\newpage
+\appendix
+\section{Certificates for small areas}
+Each table entry encodes one polyomino. Rows are listed from top to bottom and separated by commas. Row $j$ is the hexadecimal expansion of $\sum_{(i,j)\in P}2^i$, with abscissa zero on the left. For instance, \texttt{300} represents $2^8+2^9$ and gives the first row in Figure~1.
+
+\begin{center}
+\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.20}
+\fontsize{9}{10}\selectfont
+\begin{tabular}{@{}rll@{}}
+\toprule
+$n$ & $P$ & $Q$\\
+\midrule
+20 & \texttt{60,F0,F6,9F,9} & \texttt{90,F0,F9,6F,6}\\
+21 & \texttt{3F,2,3F,2,7E,4} & \texttt{10,3F,10,3F,20,7E}\\
+22 & \texttt{300,190,F4,7E,7,7} & \texttt{300,340,1F0,FC,46,7}\\
+24 & \texttt{7F,2,7F,2,FE,4} & \texttt{20,7F,20,7F,40,FE}\\
+25 & \texttt{F,2,F,2,F,2,F,2,1E,4} & \texttt{4,F,4,F,4,F,4,F,8,1E}\\
+26 & \texttt{780,3C0,178,3C,1D,1F} & \texttt{780,780,3D0,170,3C,1F}\\
+27 & \texttt{FF,2,FF,2,1FE,4} & \texttt{40,FF,40,FF,80,1FE}\\
+28 & \texttt{3F,2,3F,2,3F,2,7E,4} & \texttt{10,3F,10,3F,10,3F,20,7E}\\
+30 & \texttt{1FF,2,1FF,2,3FE,4} & \texttt{80,1FF,80,1FF,100,3FE}\\
+\addlinespace[3pt]
+32 & \texttt{7F,2,7F,2,7F,2,FE,4} & \texttt{20,7F,20,7F,20,7F,40,FE}\\
+33 & \texttt{3FF,2,3FF,2,7FE,4} & \texttt{100,3FF,100,3FF,200,7FE}\\
+34 & \texttt{80,180,80,1F0,F8,28,38,6F,20,74,3C} & \texttt{A0,1F0,30,38,3E,B,28,7F,C,4,C}\\
+35 & \texttt{3F,2,3F,2,3F,2,3F,2,7E,4} & \texttt{10,3F,10,3F,10,3F,10,3F,20,7E}\\
+36 & \texttt{7FF,2,7FF,2,FFE,4} & \texttt{200,7FF,200,7FF,400,FFE}\\
+37 & \texttt{3C0,384,396,3F3,1F,5D,7C} & \texttt{F0,2D0,3CC,3FC,307,117,1F}\\
+38 & \texttt{80,180,80,1D0,F8,18,8,1D,3F,20,38,3A,1E} & \texttt{A0,1F0,30,10,3A,1F,3,1,3F,2E,E,2,6}\\
+39 & \texttt{FFF,2,FFF,2,1FFE,4} & \texttt{400,FFF,400,FFF,800,1FFE}\\
+40 & \texttt{1FF,2,1FF,2,1FF,2,3FE,4} & \texttt{80,1FF,80,1FF,80,1FF,100,3FE}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\entete{Checking the eighteen pairs.} For each row of the table, decode both sets of cells and perform the following three operations.
+\begin{enumerate}
+\item Start at one cell and repeatedly visit edge-adjacent cells in the set. Both the number of cells reached and the cardinality of the set are $n$, for $P$ and for $Q$.
+\item For each of the $n^2$ ordered pairs of cells, increment a counter indexed by their difference. The two tables of counts agree, including at the zero vector.
+\item For each of the eight maps $(x,y)\mapsto(\pm x,\pm y)$ or $(x,y)\mapsto(\pm y,\pm x)$, subtract the minimum of each coordinate from the corresponding coordinate of the image of $P$. None of these eight normalized sets is $Q$, which is already normalized.
+\end{enumerate}
+These checks establish the finite part of Theorem~\ref{tpoly}. The rows for $22$, $26$, $34$, $37$ and $38$ each contradict the proposed criterion. The theorem supplies further counterexamples at every prime area $p\ge37$.
+
+\entete{Checking the seven initial pairs.} Use the intervals in Section~1.2 for the four rows of each of the fourteen shapes and apply the same connectivity test. Every horizontal component has at least three cells. For each pair of successive row supports $I,J$, verify the two inclusions
+\[
+ I\subseteq J+\{-2,-1,0,1,2\},\qquad J\subseteq I+\{-2,-1,0,1,2\}.
+\]
+Enlarge each interval by two units at each end and merge touching or overlapping intervals. This gives both properties of Lemma~\ref{regular}.
+\newpage
+
+\section{Formalization and reproducibility}
+The original French paper and proof archive share a DOI. The following declarations specify the correspondence between the mathematical statements and Lean~4.
+
+\entete{Polyominoes.} Cells are pairs of integers. The formal proof compares multiplicities of cell differences. The Laurent polynomial identities in Section~1 give a complementary description of the construction. The theorems \code{Polyomino.allLargeStrong} and \code{Polyomino.almostAll} establish the existence of noncongruent pairs. The statement of \code{Polyomino.freeLowerBound} gives \eqref{lower} for every family of $m$ representatives covering the classes that admit a partner.
+
+\entete{Matrices.} The file \code{Matrix.lean} derives \eqref{rec} from the definition of \code{Matrix.permanent} as a sum over permutations. The theorem \code{HT.existsUniqueOptimal} establishes uniqueness. The results \code{HT.sharpGap} and \code{HT.sharpGapEquality} give \eqref{constante} and its equality case after clearing denominators.
+
+\entete{Reproduction.} The archive pins Lean and Mathlib to version 4.24.0. Install the dependencies listed in \code{README.md} and run \code{./verify.sh} to build the proofs, audit the transitive axioms of 23 declarations and run two independent exact checks in Python. The audit allows only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+
+\entete{Contributions.} OpenAI Codex was used to find examples, develop the arguments, formalize the results, write the paper and prepare this translation. Several agents cross-checked the calculations and proofs. This version has not undergone independent human peer review.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{rs} J. Rosenblatt and P. D. Seymour.
+\emph{The structure of homometric sets}.
+SIAM Journal on Algebraic and Discrete Methods \textbf{3} (1982), 343--350.
+\doi{10.1137/0603035}.
+
+\bibitem{bbd} C. Benassi, G. Bianchi and G. D'Ercole.
+\emph{Covariogram of non-convex sets}. Mathematika \textbf{56} (2010), 267--284, Theorem 1.4.
+\href{https://arxiv.org/abs/1003.4122}{arXiv:1003.4122}.
+
+\bibitem{oeisp} P. T. Giavarina dos Santos.
+\oeis{A402915}, \emph{The On-Line Encyclopedia of Integer Sequences}.
+\href{https://github.com/oeis/oeisdata/blob/4b879c092d1032513473cedff0fd13570e1b8241/seq/A402/A402915.seq}{Snapshot of 11 December 2026}.
+
+\bibitem{oeism} S. Spezia. \oeis{A403328} and \oeis{A403267}, \emph{The On-Line Encyclopedia of Integer Sequences}.
+\href{https://github.com/oeis/oeisdata/blob/4b879c092d1032513473cedff0fd13570e1b8241/seq/A403/A403328.seq}{Conjecture by F. Sik, 10 December 2026}.
+
+\bibitem{mc} M. McBratney.
+\emph{A proof that OEIS A403328(n) = A403267(n) for all $n\ge7$}.
+Version 1.1, Zenodo, 11 December 2026, Lemma B and the \emph{Finite cases} table.
+\doi{10.5281/zenodo.25092096}.
+
+\bibitem{vone} E. Bunel Horriere.
+\emph{A 41-cell counterexample to OEIS A402915 and a proof of the maximum permanent conjecture A403328 in Lean 4}.
+Version 1.0.0, Zenodo, 11 December 2026.
+\doi{10.5281/zenodo.25106912}.
+\end{thebibliography}
+\endgroup
+
+\medskip
+\noindent{\footnotesize \copyright\ 2026 Emile Bunel Horriere. \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International.}}
+\end{document}

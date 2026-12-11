@@ -1,47 +1,65 @@
-# Deux conjectures de l'OEIS vérifiées en Lean 4
+# Homometric polyominoes and extremal permanents
 
-Emile BUNEL HORRIERE · [Lire l’article (PDF, 10 pages)](article/oeis-2.0.0.pdf) · [Zenodo · DOI 10.5281/zenodo.25107722](https://doi.org/10.5281/zenodo.25107722)
+English · [Français](README.fr.md)
 
-**Version 2.0.0** · Combinatoire · Lean 4.24.0 et Mathlib 4.24.0
+**Emile BUNEL HORRIERE** · [English paper, 10 pages](article/oeis-en.pdf) · [French original](article/oeis-2.0.0.pdf) · [Zenodo · DOI 10.5281/zenodo.25107722](https://doi.org/10.5281/zenodo.25107722)
 
-| Question | Résultat | Démonstration | Théorème Lean |
-|---|---|---|---|
-| [A402915](https://oeis.org/A402915) · Polyominos | Contre-exemple à 22 cases et paires non congruentes pour toute aire $n\ge32$ | [Construction et dénombrement](notes/famille.md) | [Existence](Conjectures/Family.lean) · [Borne exponentielle](Conjectures/FreeBound.lean) |
-| [A403328](https://oeis.org/A403328) · Permanent maximal | Maximum démontré dès 7, unique dès 3 | [Comparaison des matrices](notes/permanent.md) | [Unicité](Conjectures/Unique.lean) · [Écart optimal](Conjectures/Margin.lean) |
+This repository contains a counterexample to one OEIS conjecture and a proof of another, together with extensions verified in Lean 4.
 
-**Combien de polyominos ont un partenaire ?** Pour tout $n\ge41$, il y en a au moins $2\cdot5^{\lfloor(n-41)/7\rfloor}$ à translation, rotation et réflexion près. Par exemple, à 62 cases la construction en donne 250. Le [premier exemple](notes/polyominos.md), illustré ci-dessous, garde son propre certificat de 41 cases. La nouvelle construction exclut les huit symétries en Lean et fournit des contre-exemples d’aire première arbitrairement grande.
+| Problem | Result | Proof |
+|---|---|---|
+| [A402915](https://oeis.org/A402915) · Polyominoes | A 22-cell counterexample and noncongruent pairs at every area from 32 onwards | [Construction](notes/en/families.md) · [Existence in Lean](Conjectures/Family.lean) · [Counting in Lean](Conjectures/FreeBound.lean) |
+| [A403328](https://oeis.org/A403328) · Maximum permanent | The maximizing matrix is unique from order 3 onwards and changes at order 7 | [Argument](notes/en/permanent.md) · [Uniqueness in Lean](Conjectures/Unique.lean) · [Sharp bound in Lean](Conjectures/Margin.lean) |
 
-![Polyominos P et Q de même covariogramme, 41 cases chacun](notes/41.svg)
+## How many polyominoes admit a partner?
 
-**Quelle matrice gagne ?** Parmi les matrices de Hessenberg–Toeplitz supérieures admissibles, la gagnante porte $n+1$ sous la diagonale et $n,n-1,\ldots,1$ en première ligne pour $n\ge7$. Elle change entre les tailles 6 et 7. Pour $n\ge8$, placer une valeur plus petite sous la diagonale coûte au moins $59\,547\,135\,n^n/16\,777\,216$ sur le permanent. L’égalité a lieu uniquement pour la seconde candidate de taille 8. Cette borne ne compare pas les dispositions qui gardent $n+1$ sous la diagonale.
+Two polyominoes are homometric if their overlap counts agree at every lattice displacement. The construction gives at least
 
-[La première version sur Zenodo](https://doi.org/10.5281/zenodo.25106912) contient le cas de 41 cases et la preuve du maximum. [Malcolm McBratney](https://doi.org/10.5281/zenodo.25092096) avait déjà déposé une démonstration du maximum. Les prolongements sont décrits ici sans revendication de priorité.
+$$
+2\cdot5^{\lfloor(n-41)/7\rfloor}
+$$
 
-### Abstract
+free polyominoes with a partner for every $n\ge41$. At 62 cells this gives at least 250 distinct shapes up to translations, rotations and reflections. Each has a noncongruent partner. Different pairs may have different covariograms.
 
-For every area $n\ge32$, we construct two edge-connected polyominoes with identical discrete covariograms that are inequivalent under all lattice isometries. A pair of area 22 already refutes the proposed factorization criterion. For $n\ge41$, at least $2\cdot5^{\lfloor(n-41)/7\rfloor}$ free polyominoes admit a partner. We also prove that the maximizing upper Hessenberg–Toeplitz matrix in A403328 is unique for each $n\ge3$, and give a sharp uniform lower bound on the loss from choosing a smaller subdiagonal for $n\ge8$. The proofs use Lean 4 and Mathlib’s permutation-sum definition of the permanent.
+![The original 41-cell example. Each shape has rows of 14, 14 and 13 cells.](notes/41.svg)
 
-### Reproduire les preuves
+The [original 41-cell example](notes/en/first-pair.md) shown above has a separate certificate. The [new family](notes/en/families.md) rules out all eight symmetries in Lean and gives counterexamples at every prime area $p\ge37$. Neither 22 nor 32 is claimed to be minimal.
 
-Avec [Elan](https://lean-lang.org/install/) et Python 3.10 ou plus récent, lancer depuis la racine du dépôt les commandes suivantes. Le premier lancement nécessite le téléchargement des dépendances de Mathlib.
+## Which matrix maximizes the permanent?
+
+For $n\ge7$, put $n+1$ on the subdiagonal and $n,n-1,\ldots,1$ in the first row of the upper Hessenberg–Toeplitz matrix. For $n\ge8$, choosing a subdiagonal value $b\le n$ costs at least
+
+$$
+\frac{59\,547\,135}{16\,777\,216}\,n^n
+$$
+
+in the permanent. Equality holds for exactly one matrix of order 8. This bound does not apply to rearrangements that keep $b=n+1$.
+
+[Malcolm McBratney](https://doi.org/10.5281/zenodo.25092096) proved the maximum formula and tabulated the order-8 gap before [version 1](https://doi.org/10.5281/zenodo.25106912) of this work. Version 2 classifies the equality cases and gives the optimal uniform bound under the stated subdiagonal constraint.
+
+## Reproduce the checks
+
+Install [Elan](https://lean-lang.org/install/) and Python 3.10 or later. Run the following commands at the repository root. The first run downloads the pinned Mathlib dependencies.
 
 ```sh
 lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Perm.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.BigOperators.NatAntidiagonal Mathlib.Algebra.BigOperators.Intervals Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Tactic.NormNum Mathlib.Tactic.IntervalCases Mathlib.Data.Fintype.Prod Mathlib.Data.Nat.Prime.Infinite
 ./verify.sh
 ```
 
-Le script exécute `lake build`, puis [Audit.lean](Audit.lean) contrôle les dépendances axiomatiques des théorèmes et certificats principaux. Seuls les axiomes usuels `propext`, `Quot.sound` et `Classical.choice` sont autorisés. Les calculs finis des preuves utilisent `decide +kernel`. Les fichiers `lean-toolchain` et `lake-manifest.json` fixent les versions utilisées.
+The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 23 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
 
-Les contrôles indépendants de [verify.py](verify.py) nécessitent uniquement la bibliothèque standard de Python. Ils comparent le dessin aux listes Lean, calculent les recouvrements par intersections et testent les huit symétries du carré. Pour les matrices de taille 2 à 7, ils énumèrent les affectations et calculent directement les permanents. Ils comparent aussi les deux candidates par récurrence de 7 à 19. [verify_extensions.py](verify_extensions.py) contrôle les 18 petites paires, 2 184 formes libres, les identités polynomiales et les certificats numériques de l’écart. Le premier passage de Lean peut prendre plusieurs minutes à cause des calculs de différences vérifiés par le noyau.
+[verify.py](verify.py) checks the original drawing against the Lean coordinates and enumerates all assignments at orders 2 through 7. [verify_extensions.py](verify_extensions.py) checks 18 small pairs, 2,184 distinct free shapes, two polynomial identities and the numerical gap certificates. Both scripts use only the Python standard library. The proofs of the universal statements are in Lean.
 
-### Recompiler l’article
+## Build the paper
 
-Dans le répertoire [article](article), exécuter `tectonic -X compile article.tex` avec Tectonic. Les figures vectorielles sont fournies. On peut les régénérer depuis les coordonnées des certificats Lean en exécutant `python3 draw.py` dans ce même répertoire avec ReportLab installé.
+In [article](article), run `tectonic -X compile oeis-en.tex` for the English translation or `tectonic -X compile article.tex` for the French original. Both use the same vector figures. With ReportLab installed, `python3 draw.py` regenerates them from the certified coordinates.
 
-### Sources et portée
+The [archived release](https://github.com/isaack31/oeis-lean-proofs/releases/tag/v2.0.0) preserves the French paper and the source archive deposited on Zenodo. The English translation was prepared on 12 December 2026.
 
-Les deux questions sont celles de l'[export OEIS du 11 décembre 2026](https://github.com/oeis/oeisdata/commit/4b879c092d1032513473cedff0fd13570e1b8241). Les notes créditent les auteurs des énoncés et des calculs préalables. Le [dépôt de Cinna Davis](https://github.com/1337isnot1337/solved-conjectures) a inspiré la présentation.
+## Sources and scope
 
-La recherche des exemples, la construction des arguments, les textes et la formalisation ont été réalisés avec OpenAI Codex. Plusieurs agents ont participé aux recherches et aux vérifications. La vérification formelle porte sur les énoncés précisés dans les fichiers Lean. Aucune évaluation par des pairs humains ni aucune priorité scientifique ne sont revendiquées.
+The questions follow the [OEIS snapshot of 11 December 2026](https://github.com/oeis/oeisdata/commit/4b879c092d1032513473cedff0fd13570e1b8241). [Cinna Davis's repository](https://github.com/1337isnot1337/solved-conjectures) inspired the presentation.
 
-Cette archive est diffusée sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Les dépendances externes conservent leurs licences respectives.
+OpenAI Codex assisted with the search for examples, mathematical arguments, formalization, writing and translation. Several agents cross-checked the results. The formal verification covers the precise statements in the Lean files. No claim of priority or independent human peer review is made.
+
+This work is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). External dependencies retain their respective licenses.
