@@ -1,0 +1,126 @@
+"""Cross-check the Lean theorems with Python 3.10+ and the standard library."""
+from collections import Counter
+from itertools import permutations, product
+from math import factorial, prod
+from pathlib import Path
+import re
+from xml.etree import ElementTree as ET
+
+ROOT = Path(__file__).resolve().parent
+P = ("...###.###...########", ".###.###...########..", "###....######...####.")
+Q = ("...########...###.###", ".########...###.###..", "####...######....###.")
+
+
+def cells(rows):
+    assert all(len(row) == 21 for row in rows)
+    return {(x, y) for y, row in enumerate(rows) for x, c in enumerate(row) if c == "#"}
+
+
+def check_shape(name, shape):
+    source = (ROOT / "Conjectures" / "Polyomino.lean").read_text()
+    block = source.split(f"def {name} : List Point := [", 1)[1].split("]", 1)[0]
+    points = [(int(x), int(y)) for x, y in re.findall(r"\((\d+),\s*(\d+)\)", block)]
+    assert len(points) == len(shape) == 41 and set(points) == shape
+    seen = {min(shape)}
+    todo = list(seen)
+    while todo:
+        x, y = todo.pop()
+        for p in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)):
+            if p in shape and p not in seen:
+                seen.add(p)
+                todo.append(p)
+    assert seen == shape
+
+
+def normalized(s):
+    left, top = (min(a) for a in zip(*s))
+    return {(x-left, y-top) for x, y in s}
+
+
+def overlap(s, dx, dy):
+    return len(s & {(x+dx, y+dy) for x, y in s})
+
+
+def multiply(f, h):
+    # Sparse product in Z[x,y] with h in Z[x]. Keep negative coefficients.
+    c = Counter()
+    for (x, y), v in f.items():
+        for i, t in h.items():
+            c[x+i, y] += v*t
+    return {p: v for p, v in c.items() if v != 0}
+
+
+def check_polyominoes():
+    p, q = cells(P), cells(Q)
+    check_shape("P", p)
+    check_shape("Q", q)
+    drawing = ET.parse(ROOT / "notes" / "41.svg")
+    for shape, color, y0 in ((p, "#12665f", 34), (q, "#ae422c", 191)):
+        positions = [(int(r.attrib["x"]), int(r.attrib["y"]))
+                     for r in drawing.iter("{http://www.w3.org/2000/svg}rect")
+                     if r.attrib.get("fill") == color]
+        assert len(positions) == 41
+        assert set(positions) == {(105+40*x, y0+40*y) for x, y in shape}
+    for swap, sx, sy in product((False, True), (-1, 1), (-1, 1)):
+        image = {(sx*y, sy*x) if swap else (sx*x, sy*y) for x, y in p}
+        assert normalized(image) != normalized(q)
+    values = []
+    for dx, dy in product(range(-20, 21), range(-2, 3)):
+        v = overlap(p, dx, dy)
+        assert v == overlap(q, dx, dy)
+        values.append(v)
+    assert sum(values) == 41**2 and sum(bool(v) for v in values) == 189
+    assert not any(41 % d == 0 for d in range(2, 7))
+    f = Counter((i, 2) for i in range(13))
+    for x, y in ((3, 0), (1, 1)):
+        f.update((x+i, y) for i in range(11))
+        f.update((x+i, y) for i in range(4, 7))
+    assert multiply(f, {0: 1, 3: -1, 7: 1}) == Counter(p)
+    assert multiply(f, {0: 1, 4: -1, 7: 1}) == Counter(q)
+    print("A402915 | 41 + 41 cells, 8 symmetries excluded, 205 shifts, "
+          "189 nonzero overlaps, 1681 pairs per shape, both products verified")
+
+
+def nonzero_terms(n):
+    # Index 0 is the subdiagonal. Discard permutations using a zero entry.
+    for cols in permutations(range(n)):
+        diagonals = tuple(j-i+1 for i, j in enumerate(cols))
+        if min(diagonals) >= 0:
+            yield diagonals
+
+
+def by_recurrence(order):
+    b, *row = order
+    values = [1]
+    for k in range(len(row)):
+        values.append(sum(b**i * row[i] * values[k-i] for i in range(k+1)))
+    return values[-1]
+
+
+def candidates(n):
+    return (n+1, *range(n, 0, -1)), (n, n+1, *range(n-1, 0, -1))
+
+
+def check_permanents():
+    for n in range(2, 8):
+        terms = list(nonzero_terms(n))
+        def direct(order):
+            return sum(prod(order[j] for j in term) for term in terms)
+        a, b = candidates(n)
+        winner = max(direct(order) for order in permutations(range(1, n+2)))
+        assert (direct(a), direct(b)) == (by_recurrence(a), by_recurrence(b))
+        assert winner == max(direct(a), direct(b))
+        assert (direct(a) == winner) == (n == 7)
+        print(f"n={n} | {factorial(n+1):>5} assignments | "
+              f"A={direct(a)} B={direct(b)} max={winner}")
+    for n in range(7, 20):
+        a, b = candidates(n)
+        assert by_recurrence(a) > by_recurrence(b)
+    print("A403328 | exact comparison of the two candidates for n=7..19 passed")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run Python without -O so that all assertions are enabled.")
+    check_polyominoes()
+    check_permanents()
