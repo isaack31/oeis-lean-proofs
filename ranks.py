@@ -89,7 +89,12 @@ def leading(r):
     has a path-independent key and may be marked on its first insertion.
     """
     _, length, cutoff, _ = bounds(r)
-    weights = weights_at(length, cutoff)
+    yield from by_swaps(r, weights_at(length, cutoff))
+
+
+def by_swaps(r, weights):
+    """Emit the least losses for the supplied strictly decreasing weights."""
+    length = len(weights)
     if any(x <= y for x, y in zip(weights, weights[1:])):
         raise ArithmeticError("expected strictly decreasing weights")
     start = tuple(range(length, 0, -1))

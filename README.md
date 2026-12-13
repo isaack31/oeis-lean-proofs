@@ -4,7 +4,7 @@ English · [Français](README.fr.md)
 
 **Emile BUNEL HORRIERE** · [English paper, 10 pages](article/oeis-en.pdf) · [French original](article/oeis-2.0.0.pdf) · [Supplement, 5 pages](article/second.pdf) · [Zenodo v3.0.0](https://doi.org/10.5281/zenodo.25151150)
 
-[Fixed ranks and the first ten permanents (PDF, in French)](article/stability.pdf) · [Lean proof](Conjectures/Stability.lean) · [Exact ten-rank threshold](Conjectures/Ten.lean)
+[Fixed ranks and the first ten permanents (PDF, in French)](article/stability.pdf) · [Lean proof](Conjectures/Stability.lean) · [Exact ten-rank threshold](Conjectures/Ten.lean) · [Sharp thresholds and application (PDF)](article/thresholds.pdf)
 
 This repository contains a counterexample to one OEIS conjecture and a proof of another, together with extensions verified in Lean 4.
 
@@ -79,6 +79,27 @@ These bounds are sufficient. For ten ranks the direct comparison gives the sharp
 
 Run `python3 ranks.py 100 --limit 10` to display the first ten suffixes of the 100-rank calculation. Omit `--limit 10` for the full list. The [Python program](ranks.py) uses a priority queue of adjacent swaps. Lean certifies the sorting criterion and the exact ten-rank result. The Python implementation is tested separately.
 
+### Sharp thresholds and constrained designs
+
+The [three-page supplement in French](article/thresholds.pdf) establishes two sharp thresholds for **ordered** lists. The subdiagonal is $n+1$, the first row starts with $n,\ldots,L+1$ and the suffix has length $L$. Each rank has exactly one witness among all admissible matrices.
+
+| Ranks | $L$ | General bound on $n$ | Least order | Crossing at the preceding order |
+|---:|---:|---:|---:|---|
+| [100](Conjectures/Threshold100.lean) | 6 | 8,160 | **90** | ranks 31 and 32 at 89 |
+| [1,000](Conjectures/Threshold1000.lean) | 8 | 172,172 | **611** | ranks 416 and 417 at 610 |
+
+[The proof](Conjectures/SharpMain.lean) checks adjacent inequalities and completeness by [counting permutations](Conjectures/SharpCount.lean) for each translated polynomial coefficient. It rules out every smaller threshold, even if a different suffix length is allowed. Stabilization of the unordered set is a separate question.
+
+Under an additional constraint, [the first feasible matrix in the list](Conjectures/SharpChoice.lean) is optimal. Requiring at least seven choices in the top-right cell gives [rank 799](Conjectures/Sharp.lean), ending in `86543217`, as the unique optimum for all $n\ge611$. If the list contains no feasible matrix, the program reports that the optimum remains undetermined.
+
+```sh
+python3 sharp_ranks.py 1000 611 --corner-min 7 --limit 1
+python3 sharp_ranks.py --bench
+python3 generate_sharp.py
+```
+
+The [benchmark](sharp_ranks.py) compares a fresh heap search with reusing one prepared list. On 20 simulated queries of orders 611 through 630, median total time over 11 paired trials was 106.2 ms versus 22.5 ms including preparation, with identical ranks, matrices and exact permanents. Fresh search was faster for a single cold query. The timings are specific to A403328 on an arm64 Mac with CPython 3.14.5. [The checker](generate_sharp.py) enumerates the suffixes, verifies selected witnesses by direct recurrence and compares the generated Lean data with the tracked files. Use `--write` only to regenerate them.
+
 ## Reproduce the checks
 
 Install [Elan](https://lean-lang.org/install/) and Python 3.10 or later. Run the following commands at the repository root. The first run downloads the pinned Mathlib dependencies.
@@ -88,7 +109,7 @@ lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Pe
 ./verify.sh
 ```
 
-The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 68 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
+The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 90 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
 
 [verify.py](verify.py) checks the original drawing against the Lean coordinates and enumerates every assignment for the top two scores at orders 2 through 7 directly and for the top ten at order 8 by recurrence. At order 9 it enumerates all rows for subdiagonal 10 since the proof excludes smaller subdiagonals. It checks the 32 comparison rows, the top ten scores at both orders by direct summation and the third-to-fourth and ninth-to-tenth gaps through order 80. Exhaustive enumeration checks the counts for lengths 4 through 8 and the integer-key order at lengths 5, 6 and 8. [verify_extensions.py](verify_extensions.py) checks 18 small pairs, 2,184 distinct free shapes, two polynomial identities and the numerical gap certificates. Both scripts use only the Python standard library. The proofs of the universal statements are in Lean.
 
@@ -96,7 +117,7 @@ After compilation, run `lake env python3 benchmark_ten.py` in a checkout contain
 
 ## Build the paper
 
-In [article](article), run `tectonic -X compile oeis-en.tex` for the English translation or `tectonic -X compile article.tex` for the French original. Both use the same vector figures. With ReportLab installed, `python3 draw.py` regenerates the figures from the certified coordinates. Run `tectonic -X compile second.tex` for the v3 supplement and `tectonic -X compile stability.tex` for the subsequent note. The ranking table is included and can be rebuilt with `python3 draw_ranks.py` and ReportLab.
+In [article](article), run `tectonic -X compile oeis-en.tex` for the English translation or `tectonic -X compile article.tex` for the French original. Both use the same vector figures. With ReportLab installed, `python3 draw.py` regenerates the figures from the certified coordinates. Run `tectonic -X compile second.tex` for the v3 supplement and `tectonic -X compile stability.tex` and `tectonic -X compile thresholds.tex` for the subsequent notes. The ranking table is included and can be rebuilt with `python3 draw_ranks.py` and ReportLab.
 
 The [v2.0.0 release](https://github.com/isaack31/oeis-lean-proofs/releases/tag/v2.0.0) preserves the French paper and the source archive deposited on [Zenodo v2](https://doi.org/10.5281/zenodo.25107722). The English translation was prepared on 12 December 2026.
 

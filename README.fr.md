@@ -4,7 +4,7 @@
 
 Emile BUNEL HORRIERE · [Lire l’article (PDF, 10 pages)](article/oeis-2.0.0.pdf) · [Supplément en anglais, 5 pages](article/second.pdf) · [Zenodo v3.0.0](https://doi.org/10.5281/zenodo.25151150)
 
-**V3 archivée et [complément sur les rangs (PDF)](article/stability.pdf)** · Combinatoire · Lean 4.24.0 et Mathlib 4.24.0
+**V3 archivée et [complément sur les rangs (PDF)](article/stability.pdf)** · [Seuils exacts et application (PDF)](article/thresholds.pdf) · Combinatoire · Lean 4.24.0 et Mathlib 4.24.0
 
 | Question | Résultat | Démonstration | Théorème Lean |
 |---|---|---|---|
@@ -57,9 +57,30 @@ Ces bornes sont suffisantes. Pour dix rangs, la comparaison directe donne déjà
 
 La commande `python3 ranks.py 100 --limit 10` affiche les dix premières fins du calcul pour cent rangs. Omettre `--limit 10` pour les obtenir toutes. Le [programme Python](ranks.py) parcourt les permutations par échanges adjacents avec une file de priorité. Lean certifie le critère de tri et le classement des dix premières matrices. Le code Python est testé séparément.
 
+### Seuils optimaux et optimisation sous contrainte
+
+Le [complément de trois pages](article/thresholds.pdf) établit deux seuils pour **l'ordre complet** des premiers rangs. Les paramètres sont la sous-diagonale $n+1$, le début de ligne décroissant $n,\ldots,L+1$ et une fin de longueur $L$. Chaque rang a un unique témoin parmi toutes les matrices admissibles.
+
+| Rangs | $L$ | Borne générale sur $n$ | Seuil minimal | Inversion à l'ordre précédent |
+|---:|---:|---:|---:|---|
+| [100](Conjectures/Threshold100.lean) | 6 | 8 160 | **90** | rangs 31 et 32 à 89 |
+| [1 000](Conjectures/Threshold1000.lean) | 8 | 172 172 | **611** | rangs 416 et 417 à 610 |
+
+[La preuve](Conjectures/SharpMain.lean) certifie les comparaisons adjacentes et l'exhaustivité en [comptant les permutations](Conjectures/SharpCount.lean) pour chaque coefficient des polynômes translatés. Elle exclut tout seuil plus petit, même avec une autre longueur de fin. Le seuil de stabilisation de l'ensemble sans l'ordre est une question distincte.
+
+Avec une contrainte supplémentaire, [la première matrice admissible du classement](Conjectures/SharpChoice.lean) est optimale. Pour une case supérieure droite valant au moins 7, [le rang 799](Conjectures/Sharp.lean) donne l'unique optimum dès $n\ge611$. La ligne se termine par `86543217`. Si aucune des fins testées ne convient, le programme signale que le résultat reste indéterminé.
+
+```sh
+python3 sharp_ranks.py 1000 611 --corner-min 7 --limit 1
+python3 sharp_ranks.py --bench
+python3 generate_sharp.py
+```
+
+Le [test de performance](sharp_ranks.py) compare la recherche par file de priorité avec la réutilisation d'une liste préparée une fois. Pour 20 requêtes simulées de tailles 611 à 630, les temps médians sur 11 essais appariés sont de 106,2 ms contre 22,5 ms, préparation incluse, avec les mêmes rangs, matrices et permanents entiers. Sur une seule requête sans liste préparée, la recherche directe est plus rapide. Ces mesures sur Mac arm64 avec CPython 3.14.5 concernent la famille A403328. [Le contrôle reproductible](generate_sharp.py) énumère les fins, recalcule les témoins par récurrence et vérifie les fichiers Lean générés. Seule l'option `--write` les remplace.
+
 ### Abstract
 
-For every area $n\ge32$, we construct two edge-connected polyominoes with identical discrete covariograms that are inequivalent under all lattice isometries. A pair of area 22 already refutes the proposed factorization criterion. For $n\ge41$, at least $2\cdot5^{\lfloor(n-41)/7\rfloor}$ free polyominoes admit a partner. We also prove that the maximizing upper Hessenberg–Toeplitz matrix in A403328 is unique for each $n\ge3$, and give a sharp uniform lower bound on the loss from choosing a smaller subdiagonal for $n\ge8$. The supplement determines the second rank for all $n\ge2$ and the three highest distinct permanents, their unique witnesses and both exact gaps for $n\ge8$. A subsequent note proves stabilization at every fixed rank with an explicit sufficient bound and determines the ten largest permanents from order 8 onward, with exact stabilization at order 9. The proofs use Lean 4 and Mathlib’s permutation-sum definition of the permanent.
+For every area $n\ge32$, we construct two edge-connected polyominoes with identical discrete covariograms that are inequivalent under all lattice isometries. A pair of area 22 already refutes the proposed factorization criterion. For $n\ge41$, at least $2\cdot5^{\lfloor(n-41)/7\rfloor}$ free polyominoes admit a partner. We also prove that the maximizing upper Hessenberg–Toeplitz matrix in A403328 is unique for each $n\ge3$, and give a sharp uniform lower bound on the loss from choosing a smaller subdiagonal for $n\ge8$. The supplement determines the second rank for all $n\ge2$ and the three highest distinct permanents, their unique witnesses and both exact gaps for $n\ge8$. A subsequent note proves stabilization at every fixed rank with an explicit sufficient bound and determines the ten largest permanents from order 8 onward, with exact stabilization at order 9. The exact stabilization thresholds are 90 for 100 ranks and 611 for 1,000 ranks. The proofs use Lean 4 and Mathlib’s permutation-sum definition of the permanent.
 
 ### Reproduire les preuves
 
@@ -70,7 +91,7 @@ lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Pe
 ./verify.sh
 ```
 
-Le script exécute `lake build`, puis [Audit.lean](Audit.lean) contrôle les dépendances axiomatiques de 68 théorèmes et certificats. Seuls les axiomes usuels `propext`, `Quot.sound` et `Classical.choice` sont autorisés. Les calculs finis des preuves utilisent `decide +kernel`. Les fichiers `lean-toolchain` et `lake-manifest.json` fixent les versions utilisées.
+Le script exécute `lake build`, puis [Audit.lean](Audit.lean) contrôle les dépendances axiomatiques de 90 théorèmes et certificats. Seuls les axiomes usuels `propext`, `Quot.sound` et `Classical.choice` sont autorisés. Les calculs finis des preuves utilisent `decide +kernel`. Les fichiers `lean-toolchain` et `lake-manifest.json` fixent les versions utilisées.
 
 Les contrôles indépendants de [verify.py](verify.py) nécessitent uniquement la bibliothèque standard de Python. Ils comparent le dessin aux listes Lean, calculent les recouvrements par intersections et testent les huit symétries du carré. Ils énumèrent toutes les affectations par calcul direct pour les tailles 2 à 7, puis par récurrence à la taille 8. Ils vérifient aussi les 32 lignes de comparaison, les dix premières valeurs par somme directe aux tailles 8 et 9, et les écarts entre les rangs 3 et 4 puis 9 et 10 jusqu’à la taille 80. À la taille 9, l’énumération porte sur les lignes de sous-diagonale 10, les autres sous-diagonales étant exclues par la preuve. L'énumération exhaustive contrôle les effectifs pour les longueurs 4 à 8 et vérifie aussi le tri des clés pour les longueurs 5, 6 et 8. [verify_extensions.py](verify_extensions.py) contrôle les 18 petites paires, 2 184 formes libres, les identités polynomiales et les certificats numériques de l’écart. Le premier passage de Lean peut prendre plusieurs minutes à cause des calculs de différences vérifiés par le noyau.
 
@@ -78,7 +99,7 @@ Après compilation, `lake env python3 benchmark_ten.py` compare les six preuves 
 
 ### Recompiler l’article
 
-Dans le répertoire [article](article), exécuter `tectonic -X compile article.tex` avec Tectonic et `tectonic -X compile second.tex` pour le supplément de la V3. La commande `tectonic -X compile stability.tex` produit le complément sur la stabilisation. La figure du classement est fournie et se régénère avec `python3 draw_ranks.py` et ReportLab. Les figures vectorielles des polyominos sont fournies. On peut les régénérer depuis les coordonnées des certificats Lean en exécutant `python3 draw.py` dans ce même répertoire avec ReportLab installé.
+Dans le répertoire [article](article), exécuter `tectonic -X compile article.tex` avec Tectonic et `tectonic -X compile second.tex` pour le supplément de la V3. Les commandes `tectonic -X compile stability.tex` et `tectonic -X compile thresholds.tex` produisent les deux compléments sur la stabilisation. La figure du classement est fournie et se régénère avec `python3 draw_ranks.py` et ReportLab. Les figures vectorielles des polyominos sont fournies. On peut les régénérer depuis les coordonnées des certificats Lean en exécutant `python3 draw.py` dans ce même répertoire avec ReportLab installé.
 
 ### Sources et portée
 

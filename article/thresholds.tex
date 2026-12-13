@@ -1,0 +1,199 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,booktabs,verbatim,graphicx,geometry,xcolor,fancyhdr,microtype}
+\usepackage{hyperref}
+\geometry{top=26mm,bottom=24mm,left=25mm,right=25mm,headheight=15pt,headsep=13pt}
+\definecolor{ink}{HTML}{173942}
+\definecolor{teal}{HTML}{03645D}
+\definecolor{copper}{HTML}{944311}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={A403328 - Seuils exacts et conception sous contrainte}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal}\bfseries OEIS A403328}
+\fancyhead[R]{\small\sffamily\color{ink}Complément à la V3 \enspace / \enspace 13 décembre 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Combinatoire \enspace / \enspace Preuves vérifiées en Lean 4.24.0}
+\fancyfoot[R]{\small\sffamily\color{teal}\bfseries\thepage\quad/\quad 3}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.2em}\raggedbottom
+\newcommand{\titre}[2]{{\sffamily\small\bfseries\color{teal}#1\par}\vspace{2pt}{\sffamily\color{ink}\LARGE\bfseries #2\par}\vspace{3pt}}
+\newcommand{\rub}[1]{\par\vspace{4pt}{\color{teal}\sffamily\bfseries #1}\par\nopagebreak}
+\newcommand{\pma}{\operatorname{per}}
+
+\newcommand{\vthree}{\href{https://zenodo.org/records/25151150}{V3}}
+\newcommand{\repo}[2]{\href{https://github.com/isaack31/oeis-lean-proofs/blob/main/#1}{#2}}
+\newcommand{\scrit}{\repo{Conjectures/SharpMain.lean}{\texttt{certify}}}
+\newcommand{\pap}{\repo{article/stability.pdf}{note sur la stabilisation}}
+\begin{document}
+\titre{01 \quad APPLICATION}{Choisir une configuration sous contrainte}
+
+\textbf{Pour tout $n\ge611$, le meilleur choix avec au moins sept options dans la case
+supérieure droite est la matrice de rang 799.} Ce résultat sur
+\href{https://oeis.org/A403328}{A403328} illustre l'intérêt d'un classement exact.
+Une règle supplémentaire peut écarter des centaines de solutions et laisser une
+alternative dont la perte relative est infime.
+
+\rub{Que mesure le permanent ?}
+Imaginons $n$ postes à relier à $n$ créneaux, chacun utilisé une fois. Le nombre
+$M_{ij}$ indique combien de variantes distinctes permettent de relier le poste $i$
+au créneau $j$. Si les choix sont indépendants une fois les créneaux attribués, une
+permutation $\sigma$ donne $\prod_i M_{i,\sigma(i)}$ réalisations. Leur nombre total
+est le permanent $\pma M$. C'est la version avec multiplicités du
+\href{https://simons.berkeley.edu/sites/default/files/docs/3990/fine-grainedcountingcomplexityi.pdf#page=10}{comptage des couplages parfaits}.
+Ainsi la matrice $\left(\begin{smallmatrix}2&1\\3&2\end{smallmatrix}\right)$ autorise
+$2\cdot2+1\cdot3=7$ réalisations pour deux affectations de créneaux.
+
+\rub{Quelle liberté de conception ?}
+On classe les \textbf{matrices} suivant le nombre de réalisations qu'elles permettent.
+Le modèle impose une structure précise. À indices commençant à zéro, $M_{ij}=a_{j-i}$
+pour $j\ge i$, $M_{i,i-1}=s$ pour $i>0$ et toutes les autres cases valent zéro.
+Les $n+1$ paramètres $(s,a_0,\ldots,a_{n-1})$ utilisent exactement une fois chacun
+des entiers de 1 à $n+1$. La contrainte supplémentaire porte sur $a_{n-1}$.
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Taille & Minimum en haut à droite & Premier rang admis & Fin de ligne \\
+\midrule
+$n\ge90$ & 5 & 45 & \texttt{643215}\\
+$n\ge611$ & 7 & 799 & \texttt{86543217}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Dans les deux cas, prendre $s=n+1$ et commencer la ligne par $n,n-1,\ldots,L+1$,
+où $L$ est le nombre de chiffres affichés. À $n=611$, la seconde ligne du tableau
+donne donc $(611,610,\ldots,9,8,6,5,4,3,2,1,7)$ et $s=612$.
+
+\rub{Pourquoi la première solution admise suffit}
+Toutes les matrices précédentes enfreignent la règle. Toutes les suivantes, y compris
+celles hors du classement calculé, ont un permanent strictement inférieur.
+Le raisonnement de \repo{Conjectures/SharpChoice.lean}{\texttt{firstFit}} vaut pour
+toute contrainte. Si aucune ligne de la liste ne convient, le classement seul ne
+permet pas de conclure.
+
+\rub{Combien coûte la contrainte ?}
+À $n=611$, la contrainte de sept options réduit le nombre de réalisations d'environ
+$2{,}58\cdot10^{-184}$ en proportion du maximum. Elle permet donc d'imposer cette
+préférence à un coût relatif minime dans le modèle.
+
+Un autre usage est de tester un logiciel de classement. À cette taille, la perte relative
+entre le premier et le millième atteint à peine $2{,}90\cdot10^{-184}$. En arrondissant
+les rapports $P_f/P_*$ à quinze décimales, les mille résultats deviennent identiques.
+Les différences entières restent strictes et fournissent un test de précision.
+
+\newpage
+\titre{02 \quad PREUVE}{Les seuils exacts de 90 et 611}
+Le classement se stabilise à partir de $N$ si une même liste ordonnée de fins de
+longueur fixe, complétées comme en page 1, donne pour tout $n\ge N$ les $r$ plus
+grands permanents, strictement décroissants et chacun atteint par une seule
+matrice. Les seuils minimaux sont $N=90$ pour $r=100$ et $N=611$ pour $r=1\,000$.
+Les bornes générales suffisantes de la \pap{} étaient $8\,160$ et $172\,172$.
+
+\rub{Comparer des polynômes sur tout un intervalle}
+Écrivons $d=n+1$, $D=N+1$, $t=d-D$ et $L=6$ ou $8$. Soit $P_*$ le permanent
+de la ligne décroissante avec $s=d$. Posons $B_0=1$ et $B_j=\sum_{i=1}^{j}d^{i-1}(d-i)B_{j-i}$
+pour $j\ge1$. Pour $j\ge0$, soit $H_j=\sum_{i=0}^j B_iB_{j-i}$.
+Pour une fin $f$ lue de droite à gauche à partir de l'indice zéro, la
+\repo{Conjectures/RankPoly.lean}{formule de perte} donne, dès $2L\le d$,
+\[
+ P_*-P_f=d^{n-L}K_f(d),\qquad
+ K_f(d)=\sum_{i=0}^{L-1}(i+1-f_i)d^{L-1-i}H_i(d).
+\]
+Notons $S_j(f)$ le coefficient de $t^j$ dans $\sum_{i=0}^{L-1} f_i\,(D+t)^{L-1-i}H_i(D+t)$.
+Le terme indépendant de $f$ disparaît à la comparaison. Dans la liste proposée,
+$S_0$ décroît strictement et les autres $S_j$ décroissent au sens large. Les
+comparaisons adjacentes suffisent donc pour tout $t\ge0$.
+
+\rub{Exclure les autres matrices}
+Pour la dernière fin $u$, comptons parmi les $L!$ permutations celles qui satisfont
+$S_0(f)\ge S_0(u)$, puis, pour chaque $j>0$, celles avec $S_j(f)>S_j(u)$.
+Les effectifs par degré croissant, certifiés par \repo{Conjectures/SharpCount.lean}{décomposition des permutations}, sont
+\[
+ (100,99,99,99,99,99),\qquad
+ (1\,000,999,999,999,999,999,999,996).
+\]
+Les premières lignes du classement remplissent chaque effectif. Toute fin extérieure
+est donc strictement moins bonne au degré zéro, et au mieux à égalité ailleurs.
+Pour le reste, les polynômes
+$H_L-dH_{L-1}-dK_u$ et $Cd^{L-1}-K_u$, avec $C=76$ ou $280$, ont des coefficients
+positifs ou nuls en $t$ et une constante positive. Le premier exclut, par le
+\repo{Conjectures/Barrier.lean}{lemme de préfixe}, les autres lignes à $s=d$.
+Le second et $3C\le5D$ excluent $s\le n$ par
+\repo{Conjectures/Boundary.lean}{\texttt{belowSuffix}}. La preuve \scrit{} combine ces étapes.
+
+\rub{Pourquoi on ne peut pas commencer plus tôt}
+Aux rangs 31 et 32, les fins \texttt{651243} et \texttt{564321} échangent leur ordre
+entre 89 et 90. Aux rangs 416 et 417, \texttt{87521346} et \texttt{78654321} font de
+même entre 610 et 611. Voici les différences de permanents dans l'ordre cité,
+divisées par le facteur positif $d^{n-L}$.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Rangs stables & À $N-1$ & À $N$\\
+\midrule
+31 et 32 & $-56\,515\,956$ & $7\,160\,693$\\
+416 et 417 & $-23\,640\,906\,608\,414\,350$ & $28\,278\,893\,879\,958\,700$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Toute autre liste fixe doit coïncider à $N$ par unicité. Retirer le premier nombre
+de la ligne de tête et diminuer $s$ d'une unité redonne les mêmes témoins à
+$N-1$, où ils sont inversés. La minimalité concerne la liste ordonnée.
+
+\newpage
+\titre{03 \quad MESURES}{Quand réutiliser le classement ?}
+\textbf{Sur un lot simulé de 20 requêtes, préparer la liste une fois a divisé le
+temps mesuré par 4,7.} Chaque méthode renvoie le même rang, la même fin et
+le même permanent entier pour chaque requête.
+
+\rub{Expérience reproductible}
+Les tailles vont de 611 à 630. La dernière entrée doit être au moins égale à 7.
+Pour l'avant-dernière, le minimum parcourt cycliquement 1, 2 et 3. Les rangs
+obtenus sont 799, 822 et 875. Une recherche par échanges adjacents avec file de
+priorité s'arrête à la première fin admissible. L'autre méthode extrait une fois
+les $1\,000$ fins dans l'ordre stable, puis relit la liste pour chaque problème.
+Le temps total médian passe de $106{,}202$ à $22{,}482$ ms, préparation incluse.
+Une énumération indépendante des fins contrôle chaque réponse. Les méthodes
+partagent le calcul des permanents et utilisent des entiers exacts.
+
+\begin{center}
+{\small\begin{tabular}{@{}lrrr@{}}
+\toprule
+Requête unique & Recherche & Préparation et lecture & Liste déjà prête\\
+\midrule
+100 rangs à $n=90$ & 0,165 & 0,314 & 0,088\\
+$1\,000$ rangs à $n=611$ & 3,807 & 4,823 & 1,995\\
+Premier admis à $n=90$, minimum 5 & 0,085 & 0,245 & 0,021\\
+Premier admis à $n=611$, minimum 7 & 1,995 & 2,866 & 0,337\\
+\bottomrule
+\end{tabular}}
+\end{center}
+{\small\color{ink}Millisecondes, médianes de 11 essais appariés en alternant l'ordre
+des méthodes, CPython 3.14.5 sur Mac arm64. Les mesures excluent l'affichage, la
+compilation Lean et le calcul des références. Elles dépendent de la charge de la machine.}
+
+\rub{Comment interpréter les gains}
+Pour une requête isolée sans préparation préalable, la recherche directe par file de
+priorité gagne dans les quatre cas. Pour comparaison, énumérer les $40\,320$ fins
+de longueur huit et conserver les $1\,000$ meilleures a pris $48{,}329$ ms à $n=611$.
+Toutes les méthodes bénéficient déjà de la réduction au préfixe. L'expérience ne
+mesure aucune accélération pour une matrice arbitraire ou un réseau réel.
+
+\rub{Vérification et reproduction}
+Le \repo{generate_sharp.py}{contrôle Python} énumère les permutations, reconstruit
+les certificats et recalcule des permanents témoins par la récurrence originale.
+Lean vérifie les \repo{Conjectures/Threshold100.lean}{100} et
+\repo{Conjectures/Threshold1000.lean}{1\,000} rangs, leur minimalité et les
+\repo{Conjectures/Sharp.lean}{deux contraintes de la page 1}. Les chronométrages et le programme
+Python sont distincts de la preuve formelle. Lancer les commandes suivantes à
+la racine du \href{https://github.com/isaack31/oeis-lean-proofs}{dépôt}. La dernière affiche le rang 799 et le permanent en entier.
+\begin{verbatim}
+./verify.sh
+python3 sharp_ranks.py --bench
+python3 sharp_ranks.py 1000 611 --corner-min 7 --limit 1
+\end{verbatim}
+{\footnotesize
+Ce complément prolonge la \vthree{} et la \pap{}.
+Voir \href{https://doi.org/10.5281/zenodo.25110793}{M. McBratney, v1.4, lemmes 4 et 6}
+et \href{https://doi.org/10.30755/NSJOM.08406}{T. Goy, 2019, p.~88, équation (3)}.
+Calculs et contre-lecture assistés par OpenAI Codex. Aucune priorité ni évaluation
+par des pairs humains n'est revendiquée.}
+\end{document}

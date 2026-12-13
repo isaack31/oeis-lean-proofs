@@ -2,6 +2,7 @@ import Conjectures.FreeBound
 import Conjectures.SecondSmall
 import Conjectures.Third
 import Conjectures.StableTen
+import Conjectures.Sharp
 
 #check HT.maximumPermanent
 #check Polyomino.refutation
@@ -32,3 +33,9 @@ import Conjectures.StableTen
 #check HT.Stable.fixedRanksTen
 #check HT.Stable.fourthGap
 #check HT.Stable.lastGap
+#check HT.Stable.Sharp.R100.ranks
+#check HT.Stable.Sharp.R100.threshold
+#check HT.Stable.Sharp.R1000.ranks
+#check HT.Stable.Sharp.R1000.threshold
+#check HT.Stable.Sharp.cornerFive
+#check HT.Stable.Sharp.cornerSeven

@@ -28,7 +28,15 @@ run_cmd do
     ``HT.Stable.improves, ``HT.Stable.cutoff_examples, ``HT.Stable.key_examples,
     ``HT.Stable.tenEight,
     ``HT.Stable.tenLarge, ``HT.Stable.tenLoss, ``HT.Stable.fourthGap, ``HT.Stable.lastGap,
-    ``HT.tenHighest, ``HT.sharpTen, ``HT.Ranks.agree, ``HT.Stable.fixedRanksTen] do
+    ``HT.tenHighest, ``HT.sharpTen, ``HT.Ranks.agree, ``HT.Stable.fixedRanksTen,
+    ``HT.Stable.Sharp.total_eq, ``HT.Stable.Sharp.fill, ``HT.Stable.Sharp.better,
+    ``HT.Stable.Sharp.certify, ``HT.Stable.Sharp.restrict, ``HT.Stable.Sharp.sharp,
+    ``HT.Stable.Sharp.R100.order, ``HT.Stable.Sharp.R100.cols, ``HT.Stable.Sharp.R100.model,
+    ``HT.Stable.Sharp.R100.ranks, ``HT.Stable.Sharp.R100.crossing, ``HT.Stable.Sharp.R100.threshold,
+    ``HT.Stable.Sharp.R1000.order, ``HT.Stable.Sharp.R1000.cols, ``HT.Stable.Sharp.R1000.model,
+    ``HT.Stable.Sharp.R1000.ranks, ``HT.Stable.Sharp.R1000.crossing, ``HT.Stable.Sharp.R1000.threshold,
+    ``HT.Stable.Sharp.firstFit, ``HT.Stable.Sharp.firstCorner,
+    ``HT.Stable.Sharp.cornerFive, ``HT.Stable.Sharp.cornerSeven] do
     let used ← collectAxioms name
     let allowed := [``propext, ``Classical.choice, ``Quot.sound]
     for ax in used do

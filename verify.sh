@@ -9,3 +9,4 @@ lake build
 lake env lean Audit.lean
 python3 verify.py
 python3 verify_extensions.py
+python3 generate_sharp.py
