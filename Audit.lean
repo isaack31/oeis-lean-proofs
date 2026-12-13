@@ -17,7 +17,14 @@ run_cmd do
     ``HT.formula, ``HT.valid_iff_perm, ``HT.sharpSecond,
     ``HT.topTwo, ``HT.swapLoss, ``HT.secondPermanent, ``HT.secondTwo,
     ``HT.twoHighest, ``HT.secondTwoCases,
-    ``HT.leadingGrowth, ``HT.thirdDifference, ``HT.threeHighest] do
+    ``HT.leadingGrowth, ``HT.thirdDifference, ``HT.threeHighest,
+    ``HT.adjacentStrict, ``HT.prefixBarrier, ``HT.Stable.lossIdentity, ``HT.Stable.cost_eval,
+    ``HT.Stable.eval_sign, ``HT.Stable.lossKey_eq, ``HT.Stable.key_injective,
+    ``HT.Stable.beatsEdge, ``HT.Stable.ranks_of_width, ``HT.Stable.fixedRanks,
+    ``HT.Stable.improves, ``HT.Stable.cutoff_examples, ``HT.Stable.key_examples,
+    ``HT.Stable.tenEight,
+    ``HT.Stable.tenLarge, ``HT.Stable.tenLoss, ``HT.Stable.fourthGap, ``HT.Stable.lastGap,
+    ``HT.tenHighest, ``HT.sharpTen, ``HT.Ranks.agree, ``HT.Stable.fixedRanksTen] do
     let used ← collectAxioms name
     let allowed := [``propext, ``Classical.choice, ``Quot.sound]
     for ax in used do

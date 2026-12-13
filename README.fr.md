@@ -4,13 +4,14 @@
 
 Emile BUNEL HORRIERE · [Lire l’article (PDF, 10 pages)](article/oeis-2.0.0.pdf) · [Supplément en anglais, 5 pages](article/second.pdf) · [Zenodo v3.0.0](https://doi.org/10.5281/zenodo.25151150)
 
-**Version 3.0.0** · Combinatoire · Lean 4.24.0 et Mathlib 4.24.0
+**V3 archivée et [complément sur les rangs (PDF)](article/stability.pdf)** · Combinatoire · Lean 4.24.0 et Mathlib 4.24.0
 
 | Question | Résultat | Démonstration | Théorème Lean |
 |---|---|---|---|
 | [A402915](https://oeis.org/A402915) · Polyominos | Contre-exemple à 22 cases et paires non congruentes pour toute aire $n\ge32$ | [Construction et dénombrement](notes/famille.md) | [Existence](Conjectures/Family.lean) · [Borne exponentielle](Conjectures/FreeBound.lean) |
 | [A403328](https://oeis.org/A403328) · Permanent maximal | Maximum démontré dès 7, unique dès 3 | [Comparaison des matrices](notes/permanent.md) | [Unicité](Conjectures/Unique.lean) · [Écart optimal](Conjectures/Margin.lean) |
 | [A403328](https://oeis.org/A403328) · Classement sans contrainte | Deuxième rang dès 2, trois premiers rangs et écarts exacts dès 8 | [Supplément](article/second.pdf) | [Deuxième rang](Conjectures/SecondSmall.lean) · [Trois premiers rangs](Conjectures/Third.lean) |
+| [A403328](https://oeis.org/A403328) · Stabilisation | Dix premiers dès 8, classement stable dès 9 et théorème général à rang fixé | [Complément](article/stability.pdf) | [Dix rangs](Conjectures/Ten.lean) · [Rang fixé](Conjectures/Stability.lean) |
 
 **Combien de polyominos ont un partenaire ?** Pour tout $n\ge41$, il y en a au moins $2\cdot5^{\lfloor(n-41)/7\rfloor}$ à translation, rotation et réflexion près. Par exemple, à 62 cases la construction en donne 250. Le [premier exemple](notes/polyominos.md), illustré ci-dessous, garde son propre certificat de 41 cases. La nouvelle construction exclut les huit symétries en Lean et fournit des contre-exemples d’aire première arbitrairement grande.
 
@@ -32,26 +33,48 @@ Le théorème [HT.threeHighest](Conjectures/Third.lean) établit l’unicité à
 
 [La première version sur Zenodo](https://doi.org/10.5281/zenodo.25106912) contient le cas de 41 cases et la preuve du maximum. [Malcolm McBratney](https://doi.org/10.5281/zenodo.25092096) avait déjà déposé une démonstration du maximum. La [V2](https://doi.org/10.5281/zenodo.25107722) traite les cas d’égalité et l’écart sous contrainte. Voir le [périmètre des recherches bibliographiques](notes/en/second-sources.md).
 
+## Les dix premiers rangs et le cas général
+
+Le [complément en français, 6 pages](article/stability.pdf) prolonge la [V3 archivée sur Zenodo](https://doi.org/10.5281/zenodo.25151150). [HT.tenHighest](Conjectures/Ten.lean) donne les dix plus grands permanents distincts parmi **toutes** les matrices admissibles pour chaque $n\ge8$. Une seule matrice atteint chaque valeur. Elle porte $n+1$ sous la diagonale et commence par $n,n-1,\ldots,6$. Pour $n\ge9$, les cinq dernières entrées de la première ligne se lisent de gauche à droite dans cet ordre de classement.
+
+| Rang | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Fin de ligne | 54321 | 54312 | 54231 | 54213 | 53421 | 54132 | 53412 | 54123 | 53241 | 45321 |
+
+À l'ordre 8, seules les deux dernières places s'inversent. [HT.sharpTen](Conjectures/Ten.lean) établit donc le **seuil exact de 9**. L'écart entre les rangs 9 et 10 passe de 409 698 à 25 450 000 entre ces deux ordres. Le [lemme de préfixe](Conjectures/Barrier.lean) ramène la comparaison à 24 permutations et un échange adjacent dès l'ordre 9.
+
+Pour chaque $r$ fixé, [HT.Stable.fixedRanks](Conjectures/Stability.lean) fournit une liste de $r$ fins de longueur $L$ qui donne le classement strict et exhaustif des $r$ premières matrices pour **tout** $n+1\ge D(L)$. Les [polynômes de perte](Conjectures/RankPoly.lean) permettent de trier ces fins une seule fois par clés entières. [HT.Stable.improves](Conjectures/Stability.lean) prouve que le [nouveau seuil suffisant](Conjectures/Cutoff.lean) est strictement plus petit que celui de la première note de travail pour tout $r$. Les bornes générales ci-dessous portent sur $n$ et peuvent encore être abaissées pour des rangs particuliers.
+
+| Rangs $r$ | Longueur $L$ | Borne initiale sur $n$ | Nouvelle borne sur $n$ |
+|---:|---:|---:|---:|
+| 10 | 6 | 802 815 | 16 320 |
+| 100 | 8 | 21 233 663 | 344 344 |
+| 1 000 | 10 | 507 510 783 | 6 329 952 |
+
+[HT.Stable.fixedRanksTen](Conjectures/StableTen.lean) relie les deux résultats. Pour tout $r\ge10$, les dix premières fins du théorème général sont celles du tableau, précédées des entrées décroissantes nécessaires. Pour les cent premiers rangs, le calcul utilise huit entrées. Chacune des dix premières fins commence donc par $8,7,6$ et se termine par les cinq chiffres du tableau.
+
+La commande `python3 ranks.py 100 --limit 10` affiche les dix premières fins du calcul pour cent rangs. Omettre `--limit 10` pour les obtenir toutes. Le [programme Python](ranks.py) parcourt les permutations par échanges adjacents avec une file de priorité. Lean certifie le critère de tri et le classement des dix premières matrices. Le code Python est testé séparément.
+
 ### Abstract
 
-For every area $n\ge32$, we construct two edge-connected polyominoes with identical discrete covariograms that are inequivalent under all lattice isometries. A pair of area 22 already refutes the proposed factorization criterion. For $n\ge41$, at least $2\cdot5^{\lfloor(n-41)/7\rfloor}$ free polyominoes admit a partner. We also prove that the maximizing upper Hessenberg–Toeplitz matrix in A403328 is unique for each $n\ge3$, and give a sharp uniform lower bound on the loss from choosing a smaller subdiagonal for $n\ge8$. The supplement determines the second rank for all $n\ge2$ and the three highest distinct permanents, their unique witnesses and both exact gaps for $n\ge8$. The proofs use Lean 4 and Mathlib’s permutation-sum definition of the permanent.
+For every area $n\ge32$, we construct two edge-connected polyominoes with identical discrete covariograms that are inequivalent under all lattice isometries. A pair of area 22 already refutes the proposed factorization criterion. For $n\ge41$, at least $2\cdot5^{\lfloor(n-41)/7\rfloor}$ free polyominoes admit a partner. We also prove that the maximizing upper Hessenberg–Toeplitz matrix in A403328 is unique for each $n\ge3$, and give a sharp uniform lower bound on the loss from choosing a smaller subdiagonal for $n\ge8$. The supplement determines the second rank for all $n\ge2$ and the three highest distinct permanents, their unique witnesses and both exact gaps for $n\ge8$. A subsequent note proves stabilization at every fixed rank with an explicit sufficient bound and determines the ten largest permanents from order 8 onward, with exact stabilization at order 9. The proofs use Lean 4 and Mathlib’s permutation-sum definition of the permanent.
 
 ### Reproduire les preuves
 
 Avec [Elan](https://lean-lang.org/install/) et Python 3.10 ou plus récent, lancer depuis la racine du dépôt les commandes suivantes. Le premier lancement nécessite le téléchargement des dépendances de Mathlib.
 
 ```sh
-lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Perm.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.BigOperators.NatAntidiagonal Mathlib.Algebra.BigOperators.Intervals Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Tactic.NormNum Mathlib.Tactic.IntervalCases Mathlib.Data.Fintype.Prod Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.List.FinRange
+lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Perm.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.BigOperators.NatAntidiagonal Mathlib.Algebra.BigOperators.Intervals Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Tactic.NormNum Mathlib.Tactic.IntervalCases Mathlib.Data.Fintype.Prod Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.List.FinRange Mathlib.Algebra.Polynomial.Eval.Defs Mathlib.Algebra.Polynomial.Degree.Support Mathlib.Algebra.Polynomial.Degree.Lemmas Mathlib.Data.Fintype.Perm Mathlib.Data.Finset.Sort
 ./verify.sh
 ```
 
-Le script exécute `lake build`, puis [Audit.lean](Audit.lean) contrôle les dépendances axiomatiques de 35 théorèmes et certificats. Seuls les axiomes usuels `propext`, `Quot.sound` et `Classical.choice` sont autorisés. Les calculs finis des preuves utilisent `decide +kernel`. Les fichiers `lean-toolchain` et `lake-manifest.json` fixent les versions utilisées.
+Le script exécute `lake build`, puis [Audit.lean](Audit.lean) contrôle les dépendances axiomatiques de 57 théorèmes et certificats. Seuls les axiomes usuels `propext`, `Quot.sound` et `Classical.choice` sont autorisés. Les calculs finis des preuves utilisent `decide +kernel`. Les fichiers `lean-toolchain` et `lake-manifest.json` fixent les versions utilisées.
 
-Les contrôles indépendants de [verify.py](verify.py) nécessitent uniquement la bibliothèque standard de Python. Ils comparent le dessin aux listes Lean, calculent les recouvrements par intersections et testent les huit symétries du carré. Ils énumèrent toutes les affectations par calcul direct pour les tailles 2 à 7, puis par récurrence à la taille 8. Ils vérifient aussi les 32 lignes de comparaison, les trois premiers permanents à la taille 8 par somme directe et les deux écarts exacts pour les tailles 8 à 19. [verify_extensions.py](verify_extensions.py) contrôle les 18 petites paires, 2 184 formes libres, les identités polynomiales et les certificats numériques de l’écart. Le premier passage de Lean peut prendre plusieurs minutes à cause des calculs de différences vérifiés par le noyau.
+Les contrôles indépendants de [verify.py](verify.py) nécessitent uniquement la bibliothèque standard de Python. Ils comparent le dessin aux listes Lean, calculent les recouvrements par intersections et testent les huit symétries du carré. Ils énumèrent toutes les affectations par calcul direct pour les tailles 2 à 7, puis par récurrence à la taille 8. Ils vérifient aussi les 32 lignes de comparaison, les dix premières valeurs par somme directe aux tailles 8 et 9, et les écarts entre les rangs 3 et 4 puis 9 et 10 jusqu’à la taille 80. À la taille 9, l’énumération porte sur les lignes de sous-diagonale 10, les autres sous-diagonales étant exclues par la preuve. Le tri des clés pour les longueurs 6 et 8 est comparé à une énumération exhaustive. [verify_extensions.py](verify_extensions.py) contrôle les 18 petites paires, 2 184 formes libres, les identités polynomiales et les certificats numériques de l’écart. Le premier passage de Lean peut prendre plusieurs minutes à cause des calculs de différences vérifiés par le noyau.
 
 ### Recompiler l’article
 
-Dans le répertoire [article](article), exécuter `tectonic -X compile article.tex` avec Tectonic et `tectonic -X compile second.tex` pour le complément. Les figures vectorielles sont fournies. On peut les régénérer depuis les coordonnées des certificats Lean en exécutant `python3 draw.py` dans ce même répertoire avec ReportLab installé.
+Dans le répertoire [article](article), exécuter `tectonic -X compile article.tex` avec Tectonic et `tectonic -X compile second.tex` pour le supplément de la V3. La commande `tectonic -X compile stability.tex` produit le complément sur la stabilisation. La figure du classement est fournie et se régénère avec `python3 draw_ranks.py` et ReportLab. Les figures vectorielles des polyominos sont fournies. On peut les régénérer depuis les coordonnées des certificats Lean en exécutant `python3 draw.py` dans ce même répertoire avec ReportLab installé.
 
 ### Sources et portée
 

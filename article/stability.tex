@@ -1,0 +1,300 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,booktabs,verbatim,graphicx,geometry,xcolor,fancyhdr,microtype}
+\usepackage{hyperref}
+\geometry{top=26mm,bottom=24mm,left=25mm,right=25mm,headheight=15pt,headsep=13pt}
+\definecolor{ink}{HTML}{173942}
+\definecolor{teal}{HTML}{03645D}
+\definecolor{copper}{HTML}{944311}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={A403328 - Les dix premiers permanents et la stabilisation à rang fixé}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal}\bfseries OEIS A403328}
+\fancyhead[R]{\small\sffamily\color{ink}Complément à la V3 \enspace / \enspace 13 décembre 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Combinatoire \enspace / \enspace Preuves vérifiées en Lean 4.24.0}
+\fancyfoot[R]{\small\sffamily\color{teal}\bfseries\thepage\quad/\quad 6}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.2em}\raggedbottom
+\newcommand{\titre}[2]{{\sffamily\small\bfseries\color{teal}#1\par}\vspace{2pt}{\sffamily\color{ink}\LARGE\bfseries #2\par}\vspace{3pt}}
+\newcommand{\rub}[1]{\par\vspace{4pt}{\color{teal}\sffamily\bfseries #1}\par\nopagebreak}
+\newcommand{\pma}{\operatorname{per}}
+\newcommand{\Aa}{A^{(k)}}\newcommand{\X}{\mathcal X}
+\newcommand{\mc}{\href{https://doi.org/10.5281/zenodo.25110793}{McBratney, lemme 4}}
+\newcommand{\vthree}{\href{https://zenodo.org/records/25151150}{V3}}
+\newcommand{\vdeux}{\href{https://zenodo.org/records/25107722}{V2}}
+\begin{document}
+\titre{01 \quad RÉSULTATS}{Les dix premiers permanents de A403328}
+\textbf{Pour tout $n\ge8$, les dix plus grandes valeurs distinctes ont chacune une seule matrice.}
+Les huit premières gardent le même ordre. Les rangs 9 et 10 s'inversent entre $n=8$ et $n=9$,
+puis restent stables. Plus généralement, à tout rang fixé, la fin de la ligne classée à ce rang
+se stabilise quand $n$ augmente. Les pages 4 et 5 donnent le seuil garanti.
+
+\rub{Comment lire le classement}
+Le problème \href{https://oeis.org/A403328}{A403328} porte sur les matrices de taille $n$ dont la première ligne
+$a_0,\ldots,a_{n-1}$ et la sous-diagonale $s$ forment une permutation de $1,\ldots,n+1$.
+Pour $0\le i,j<n$, on pose $M_{ij}=a_{j-i}$ si $j\ge i$, $M_{i,i-1}=s$ pour $i\ge1$ et
+$M_{ij}=0$ plus bas. Les dix matrices du tableau ont $s=d=n+1$ et commencent par
+$n,n-1,\ldots,6$. Seules les cinq dernières entrées figurent dans le tableau.
+
+\begin{center}
+\includegraphics[width=\linewidth]{rangs.pdf}
+\end{center}
+Le quatrième rang s'obtient en remplaçant la fin $3,2,1$ de la ligne décroissante
+par $2,1,3$. L'écart entre les troisième et quatrième permanents vaut
+$2(n-1)(n+1)^{n-2}$, soit deux fois l'écart entre le premier et le deuxième.
+
+\rub{Portée de la preuve}
+La \vthree{} établit les trois premiers rangs. Ce complément étend la comparaison
+des préfixes à toute position. On en déduit le classement ci-dessus et un théorème
+de stabilisation valable pour tout nombre fixé de rangs. Les deux preuves partent
+de la définition du permanent par somme sur les permutations. Lean vérifie
+l'admissibilité de chaque matrice, l'ordre strict et l'exclusion de toutes les autres.
+
+\rub{Quel gain pour un calcul plus grand ?}
+Si l'on demande les cent premiers rangs, huit entrées suffisent à décrire chaque
+matrice dès $n=344\,344$. Les trois premières de ces huit entrées valent $8,7,6$
+pour les dix matrices en tête. On retrouve donc directement le tableau ci-dessus.
+
+\newpage
+\titre{02 \quad LEMME}{Le coût exact d'un changement de préfixe}
+Fixons $s=d=n+1$ et $n\ge8$. Soit $A$ la matrice dont la ligne décroît de $n$ à $1$.
+La matrice $\Aa$ échange les positions $k$ et $k+1$ de cette ligne, numérotées à partir de 1.
+Pour $2\le p\le n-1$, parmi les matrices qui diffèrent de $A$ à l'une au moins des
+$p$ premières positions, \textbf{l'unique maximum est $A^{(p)}$}.
+
+\rub{Identité de comparaison}
+Notons $P_j$ le permanent du bloc principal initial de taille $j$ d'une ligne $c$,
+$P_0=1$, et $P(x)=\sum_{j=0}^nP_jx^j$. Le développement sur la première ligne donne
+$P_j=\sum_{i=0}^{j-1}d^ic_iP_{j-1-i}$. Pour une autre ligne $a$, de série $Q$,
+posons $H_j=[x^j]P(x)Q(x)$ et $w_i=d^iH_{n-1-i}$. En soustrayant les deux récurrences
+sous forme de séries, puis en sommant par parties, on retrouve la formule de la \vthree{},
+\[
+ P_n-Q_n=\sum_{i=0}^{n-1}(c_i-a_i)w_i
+ =\sum_{k=1}^{n-1}\left(\sum_{i<k}(c_i-a_i)\right)(w_{k-1}-w_k).
+\]
+Les deux lignes ont la même somme. Ici et plus bas, les séries ne servent qu'aux degrés
+où la récurrence s'applique.
+
+\rub{Croissance et comparaison stricte}
+Prenons $c$ dans la famille $\Aa$. Écrivons $e_j=[x^j](1-dx)P(x)$,
+$\eta=d-c_0\in\{1,2\}$. Alors $e_0=1$, $e_1=-\eta$ et, pour $2\le j\le n$,
+\[
+ e_j=\sum_{i=0}^{j-2}d^i(d c_{i+1}-\eta c_i)P_{j-2-i}>0.
+\]
+En effet, $c_i\le c_{i+1}+2$ implique $d c_{i+1}-\eta c_i\ge d-6>0$.
+Pour $j\ge3$, $P_t\ge c_0P_{t-1}$ pour $t\ge1$ donne $e_j\ge c_0e_{j-1}$.
+Ce calcul prolonge le cas $\eta=1$ de \mc{} au premier échange.
+
+Pour $1\le j<n$, $H_j-dH_{j-1}=Q_j-\eta Q_{j-1}+\sum_{i=2}^{j}e_iQ_{j-i}$.
+Si $a_0\ge\eta$, ce nombre est positif ou nul, et strictement positif dès $j\ge2$.
+Avec $j=n-k$, on a $w_{k-1}-w_k=d^{k-1}(H_j-dH_{j-1})$. Les poids décroissent
+donc, la dernière différence pouvant seule s'annuler.
+
+\rub{Ordre strict des échanges}
+Comparons $\Aa$ et $A^{(k+1)}$ pour $1\le k\le n-2$, avec suites $e$ et $f$
+respectives. La ligne de $A^{(k+1)}$ moins celle de $\Aa$ vaut $1,-2,1$ aux positions $k,k+1,k+2$
+et zéro ailleurs. Par l'identité de comparaison,
+\[
+ \pma A^{(k+1)}-\pma \Aa=d^{k-1}\sum_{i=0}^{n-k}e_i f_{n-k-i}>0.
+\]
+Pour $j=n-k=2$, la somme vaut $e_2+e_1f_1+f_2>0$. Pour $j\ge3$, les groupes
+$e_j+f_1e_{j-1}$ et $f_j+e_1f_{j-1}$ sont strictement positifs car $c_0\ge n-1>2$
+pour les deux lignes. Tous les termes restants sont positifs.
+
+\newpage
+\titre{03 \quad APPLICATION}{Du lemme aux dix premiers rangs}
+\rub{Fin de la preuve du lemme}
+Si la somme des $k$ premières entrées de $a$ est inférieure à celle de $A$, pour un
+$2\le k\le p$, la ligne de $\Aa$ domine toutes les sommes initiales de $a$. Elle ne
+perd qu'une unité à cette seule coupure. Ici $\eta=1$ et la comparaison de la page 2 est
+stricte sauf identité des lignes. En effet, si $a_0=1$, la première somme est déjà
+strictement plus petite et la première différence de poids est stricte. Si aucune de ces
+coupures n'est déficitaire, seuls les deux premiers termes ont pu changer dans les $p$
+premières places. Ils sont alors nécessairement échangés. La référence
+$A^{(1)}$ convient alors avec $a_0=n-1>2=\eta$. L'ordre strict des échanges conclut.
+
+\rub{Les quatre dernières entrées pour $n\ge9$}
+Posons $z=1/d$. La perte d'une matrice $M$ est ici $(\pma A-\pma M)/d^{n-1}$.
+Lorsque seules les quatre dernières entrées $u,v,w,t$ changent, l'identité de la page 2
+donne la perte
+\[
+  (4-u)c+(7-u-v)b+(t-1)a.
+\]
+Les quantités $a,b,c$ sont les pertes des échanges adjacents en partant de la droite.
+Le lemme avec $p=n-4$ donne la plus petite perte hors de ces 24 lignes à $s=d$.
+C'est celle de la fin $45321$, notée $e$. Les quatre valeurs se calculent avec les
+quatre premiers blocs de $A$, communs à tous ces candidats puisque $n\ge9$,
+\[
+\begin{aligned}
+ a&=1-2z,& b&=3-8z+3z^2,\\
+ c&=7-26z+21z^2-4z^3,&
+ e&=16-76z+96z^2-40z^3+5z^4.
+\end{aligned}
+\]
+Avec les notations de la page 4, $a,b,c,e$ sont les différences $h_j-h_{j-1}$ pour $j=1,2,3,4$. Pour $0<z\le1/10$,
+\[
+ 0<2a<b,\qquad 2b<c<2b+a,\qquad
+ c+2b<e<\min(2c+b,\ c+2b+3a,\ 16).
+\]
+Ces signes se contrôlent par substitution de $z=1/(10+x)$ pour $x\ge0$. Après
+multiplication par $(10+x)^4$, chaque différence a des coefficients positifs ou nuls
+et une constante strictement positive.
+
+\rub{Classement sans restriction sur la sous-diagonale}
+Les six fins commençant par 4 ont pour pertes $0,a,b,b+2a,2b+a,2b+2a$.
+Les fins $3421$ et $3412$ ajoutent $c$ et $c+a$. La fin $3241$ suit avec $c+2b$.
+Parmi les autres fins commençant par 3, $3214$ coûte $c+2b+3a$, et $3142$ ou $3124$
+coûtent au moins $c+3b+a$. Une fin commençant par 1 ou 2 coûte au moins $2c+b$.
+Les inégalités ci-dessus donnent donc l'ordre annoncé, avec $e$ au dixième rang.
+
+Pour $n\ge9$ et $s\le n$, le résultat \href{https://github.com/isaack31/oeis-lean-proofs/blob/c8391d8b56cd67df272f110b2bceaa9ea816e2bb/Conjectures/Margin.lean}{\texttt{HT.largerGap}} de la \vdeux{} donne une perte
+supérieure à $5n^n/d^{n-1}>5d/3>16$, car $(1+1/n)^n<3$. Le calcul de la page 6 traite séparément $n=8$. L'échange qui donne $45321$ y modifie aussi le bloc de taille 4. La perte devient alors $e-z$, car le terme $h_4$ de la convolution diminue de $1/d$. La fin $45321$ passe devant $53241$ de $409\,698$ unités de permanent.
+
+\newpage
+\titre{04 \quad GÉNÉRALISATION}{Stabilisation à tout rang fixé}
+Pour $r\ge1$, soit $m$ le plus petit entier $\ge2$ tel que $m!\ge r$.
+On choisit le plus petit entier $L\ge\max(4,m)$ satisfaisant
+\[
+  (m^2-1)\,2^{m-2} < (L+4)\,2^{L-3}.
+\]
+Un tel entier existe puisque $L_0=m+\lceil\log_2(2m)\rceil$ convient.
+
+\rub{Théorème}
+Il existe une liste ordonnée de $r$ permutations de $1,\ldots,L$ qui donne, pour
+\textbf{tout $n$ tel que $n+1\ge D(L)$}, les $r$ plus grands permanents distincts,
+chacun atteint par une seule matrice. La borne $D(L)$ est définie page 5.
+On prend $s=n+1$ et on complète le début de ligne $n,n-1,\ldots,L+1$ par la
+permutation du rang voulu. La liste est choisie une fois pour toutes, indépendamment de $n$.
+
+\rub{Chaque fin donne un polynôme}
+Soit $\pi=(\pi_1,\ldots,\pi_\ell)$ une permutation de $1,\ldots,\ell$ qui remplace
+les $\ell$ dernières entrées de $A$. Pour $n\ge2\ell-1$, les $\ell-1$ premiers blocs
+restent inchangés. Sur ces degrés, la récurrence des permanents divisés par $d^j$
+donne $q_0=1$, $q_j=\sum_{i=1}^j(1-iz)q_{j-i}$ avec $z=1/d$. Posons
+\[
+ q(x)=\sum_{j\ge0}q_jx^j=\frac{(1-x)^2}{1-(3-z)x+2x^2},
+ \qquad h_j(z)=[x^j]q(x)^2 .
+\]
+En lisant les poids de la page 2 à partir de la droite, la perte normalisée est
+\[
+ C_\pi(z)=\sum_{j=0}^{\ell-1}(j+1-\pi_{\ell-j})h_j(z).
+\]
+Chaque $q_j$ est de degré $j$ et de coefficient dominant $(-1)^j$, par récurrence.
+Ainsi $h_j$ a pour terme dominant $(-1)^j(j+1)z^j$. Deux fins distinctes de même
+longueur donnent des polynômes distincts.
+
+\rub{Une clé entière par fin de ligne}
+Pour $\ell=L$, posons $K_\pi(d)=d^{L-1}C_\pi(1/d)$. C'est un polynôme entier et
+\[
+ \pma A-\pma M_\pi=d^{n-L}K_\pi(d).
+\]
+Il suffit de trier les clés $K_\pi(D(L))$ par ordre croissant et de retenir les $r$
+premières. La page suivante montre que l'ordre de toutes les clés reste strict et inchangé,
+et qu'aucune matrice extérieure à cette liste de $L!$ candidates ne s'intercale
+parmi les $r$ premières.
+
+\rub{Pourquoi le terme constant ne suffit pas}
+Les fins $3421$ et $4132$ donnent les pertes $c$ et $2b+a$. Toutes deux tendent
+vers 7 quand $n$ augmente. Pourtant $2b+a-c=8z-15z^2+4z^3>0$ pour
+$0<z\le1/10$. Le terme linéaire explique l'ordre strict aux rangs 5 et 6.
+
+\newpage
+\titre{05 \quad PREUVE}{Un seuil suffisant plus petit}
+Écrivons $\|f\|$ pour la somme des valeurs absolues des coefficients de $f$.
+La récurrence de la page 4 donne $\|q_j\|\le M_j$ et $\|h_j\|\le J_j$, avec
+\[
+ M_0=1,\quad M_{j+1}=\sum_{i=0}^j(i+2)M_{j-i},\qquad
+ J_j=\sum_{i=0}^j M_i M_{j-i}.
+\]
+En effet, $\|1-(i+1)z\|=i+2$ et la norme d'un produit est au plus le produit
+des normes. Pour toute fin de longueur $L$, $\|C_\pi\|\le B$ où
+$B=(L-1)\sum_{j=0}^{L-1}J_j$. Posons
+\[
+ \boxed{D(L)=\max\{2L+10,\ 2B+1,\ B+J_L+J_{L-1}+1\}.}
+\]
+
+\rub{Les signes sont fixés dès $d\ge D(L)$}
+Le premier terme de ce maximum assure $n\ge2L+1$. La formule de perte vaut donc
+jusqu'aux fins de longueur $L+1$. Une différence de deux pertes de longueur $L$
+a une norme au plus $2B$. Comparer une de ces pertes à $h_L-h_{L-1}$ demande
+au plus $B+J_L+J_{L-1}$. Pour toute différence non nulle, la norme est ainsi
+strictement inférieure à $d$. À $z=1/d$, après division par la plus petite puissance
+de $z$ présente, le premier coefficient est un entier non nul et le reste est
+de module strictement inférieur à 1. Le signe est donc celui de ce coefficient.
+
+\rub{Exclusion de tous les autres candidats}
+À $z=0$, $q(x)=(1-x)/(1-2x)$, donc $h_0(0)=1$ et $h_j(0)=(j+3)2^{j-2}$
+pour $j\ge1$. Pour les $m!$ permutations des $m$ dernières entrées, la perte à $z=0$
+est au plus
+\[
+ (m-1)\sum_{j=0}^{m-1}h_j(0)=(m^2-1)2^{m-2}<(L+4)2^{L-3}.
+\]
+Le membre de droite est la valeur à zéro de $h_L-h_{L-1}$, perte de l'échange en
+position $n-L$. Celui-ci est le meilleur concurrent à $s=d$ hors des $L!$ fins
+par le lemme de la page 2. Les $m!\ge r$ candidats le devancent donc dès
+$d\ge D(L)$. Enfin, toute fin de longueur $L$ coûte au plus $B<d/2$ alors
+qu'une sous-diagonale plus petite coûte plus de $5d/3$ par la page 3.
+
+\rub{Amélioration stricte de la borne initiale}
+Par récurrence, $M_j\le4^j$ puisque $\sum_{i\ge0}(i+2)4^{-i-1}=7/9$. Ainsi
+$J_j\le(j+1)4^j$ et $3\sum_{j<L}J_j\le L4^L$. D'où $3B\le L^2 4^L$ et
+$J_L+J_{L-1}+1\le(2L+2)4^L$. Pour $L\ge4$, on a $3(2L+2)<2L^2$.
+Les trois termes du maximum sont donc strictement inférieurs à $L^2 4^L$.
+Comme $L\le L_0$, on obtient $D(L)<L_0^2 4^{L_0}$ pour tout $r$.
+
+\newpage
+\titre{06 \quad APPLICATIONS ET CONTRÔLES}{Du seuil général au seuil exact}
+Le tableau donne des bornes suffisantes sur \textbf{l'ordre $n$}, en retranchant 1
+aux bornes sur $d$. La colonne initiale utilise $L_0^2 4^{L_0}-1$.
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{r r r r r r}
+\toprule
+\textbf{Rangs $r$} & $m$ & $L_0$ & $L$ & \textbf{Borne initiale} & \textbf{Nouvelle borne} \\
+\midrule
+10 & 4 & 7 & 6 & $802\,815$ & $16\,320$ \\
+100 & 5 & 9 & 8 & $21\,233\,663$ & $344\,344$ \\
+$1\,000$ & 7 & 11 & 10 & $507\,510\,783$ & $6\,329\,952$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pour les cent premiers rangs, le calcul se ramène à trier au plus $8!=40\,320$
+fins, quelle que soit la taille de la matrice au-delà de la borne. La minimalité
+de ces bornes générales n'est pas établie.
+
+\rub{Pourquoi 9 est le seuil exact pour les dix premiers}
+La comparaison directe des polynômes de la page 3 suffit pour tout $n\ge9$.
+En posant $t=n-9$, l'écart entre les rangs 9 et 10 vaut alors
+\[
+ (n+1)^{n-5}(2545+3144t+849t^2+86t^3+3t^4).
+\]
+Il vaut $25\,450\,000$ à l'ordre 9. À l'ordre 8, les mêmes deux fins sont inversées
+et l'écart vaut $409\,698$. Dans ce dernier cas, Lean applique le lemme avec $p=3$,
+contrôle les $5!$ fins possibles et exclut les sous-diagonales plus petites par
+la comparaison de la \vdeux{}. L'inversion interdit tout seuil plus petit.
+
+\rub{Preuves et reproduction}
+Dans le \href{https://github.com/isaack31/oeis-lean-proofs}{dépôt des preuves},
+\href{https://github.com/isaack31/oeis-lean-proofs/blob/main/Conjectures/Stability.lean}{\texttt{HT.Stable.fixedRanks} et \texttt{HT.Stable.improves}}
+établissent la stabilisation et la réduction de la borne.
+\href{https://github.com/isaack31/oeis-lean-proofs/blob/main/Conjectures/Ten.lean}{\texttt{HT.tenHighest} et \texttt{HT.sharpTen}}
+certifient le classement et son seuil exact. Pour tout $r\ge10$,
+\href{https://github.com/isaack31/oeis-lean-proofs/blob/main/Conjectures/StableTen.lean}{\texttt{HT.Stable.fixedRanksTen}}
+identifie les dix premières fins du théorème général à celles de la page 1 pour $n\ge9$,
+complétées à gauche par les entrées décroissantes nécessaires. La commande
+\texttt{./verify.sh} reconstruit les preuves, contrôle leurs axiomes et lance les tests.
+
+Le contrôle indépendant parcourt les $9!$ affectations à l'ordre 8 et les $9!$ lignes
+à $s=10$ à l'ordre 9. Il vérifie les vingt valeurs de la page 1 par somme directe
+et teste les formules jusqu'à $n=80$. La commande \texttt{python3 ranks.py 100}
+calcule les cent premières fins par clés entières. Lean certifie le critère de tri.
+Le programme Python est testé séparément.
+
+\rub{Sources et portée}
+{\small
+La \href{https://doi.org/10.5281/zenodo.25151150}{V3, supplément, §§ 2 et 3} traite les trois premiers rangs.
+Voir la \href{https://doi.org/10.5281/zenodo.25107722}{V2, théorèmes 4 et 5},
+\href{https://doi.org/10.5281/zenodo.25110793}{M. McBratney, v1.4, lemmes 4 et 6} et
+\href{https://doi.org/10.30755/NSJOM.08406}{T. Goy, 2019, p.~88, équation (3)}.
+Complément postérieur à la V3, préparé et contre-vérifié avec OpenAI Codex,
+sans évaluation par des pairs humains ni revendication de priorité.}
+\end{document}

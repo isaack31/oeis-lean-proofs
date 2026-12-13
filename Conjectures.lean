@@ -1,6 +1,7 @@
 import Conjectures.FreeBound
 import Conjectures.SecondSmall
 import Conjectures.Third
+import Conjectures.StableTen
 
 #check HT.maximumPermanent
 #check Polyomino.refutation
@@ -19,3 +20,12 @@ import Conjectures.Third
 #check HT.twoHighest
 #check HT.secondTwoCases
 #check HT.threeHighest
+#check HT.prefixBarrier
+#check HT.Stable.fixedRanks
+#check HT.Stable.improves
+#check HT.Stable.cutoff_examples
+#check HT.tenHighest
+#check HT.sharpTen
+#check HT.Stable.fixedRanksTen
+#check HT.Stable.fourthGap
+#check HT.Stable.lastGap

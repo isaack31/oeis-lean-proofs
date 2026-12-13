@@ -1,10 +1,13 @@
 """Cross-check the Lean theorems with Python 3.10+ and the standard library."""
 from collections import Counter
+from heapq import nlargest
 from itertools import permutations, product
 from math import factorial, prod
 from pathlib import Path
 import re
 from xml.etree import ElementTree as ET
+
+from ranks import bounds, leading, weights_at
 
 ROOT = Path(__file__).resolve().parent
 P = ("...###.###...########", ".###.###...########..", "###....######...####.")
@@ -141,6 +144,74 @@ def check_comparisons(n, direct, second):
     assert tuple(map(direct, rows)) == expected[n]
 
 
+def check_ten():
+    # Order 8 is unrestricted. At order 9 the proof excludes b < 10.
+    stable = ["54321", "54312", "54231", "54213", "53421",
+              "54132", "53412", "54123", "53241", "45321"]
+    assert ["".join(map(str, row[-5:])) for _, row in leading(10)] == stable
+    scores = {
+        8: [1911086344, 1907366257, 1900811818, 1893371644, 1890209242,
+            1886817205, 1886489155, 1883097118, 1870069888, 1869660190],
+        9: [89231521149, 89151521149, 89008521149, 88848521149, 88770921149,
+            88705521149, 88690921149, 88625521149, 88324921149, 88299471149],
+    }
+    for n in (8, 9):
+        pool = permutations(range(1, 10))
+        rows = pool if n == 8 else ((10, *row) for row in pool)
+        top = nlargest(11, ((by_recurrence(row), row) for row in rows))
+        assert all(x[0] > y[0] for x, y in zip(top, top[1:]))
+        order = stable if n == 9 else stable[:8] + stable[8:][::-1]
+        terms = list(nonzero_terms(n))
+        for (score, row), suffix, expected in zip(top, order, scores[n]):
+            assert row == (*range(n+1, 5, -1), *map(int, suffix))
+            assert score == expected == sum(prod(row[j] for j in term) for term in terms)
+        print(f"n={n} | {factorial(9)} assignments | "
+              f"{'all b' if n == 8 else 'b=10'} | ten unique, 9-10 gap={top[8][0]-top[9][0]}")
+    for n in range(9, 81):
+        t = n-9
+        vals = [by_recurrence((*range(n+1, 5, -1), *map(int, s))) for s in stable]
+        assert all(x > y for x, y in zip(vals, vals[1:]))
+        assert vals[2]-vals[3] == 2*(n-1)*(n+1)**(n-2)
+        assert vals[8]-vals[9] == (2545+3144*t+849*t**2+86*t**3+3*t**4)*(n+1)**(n-5)
+    print("A403328 | ten witnesses and exact 3-4 and 9-10 gaps n=9..80")
+
+
+def check_stable_keys():
+    # The corresponding Lean lemma key_examples reads each row from the right.
+    examples = {
+        10: (18523685661181275161281, (6, 4, 5, 3, 2, 1)),
+        100: (43627844352452407191493192254975358266475, (8, 7, 5, 4, 6, 1, 2, 3)),
+        1000: (4568377575774395735221848271201145850065308357919830089571576059,
+               (10, 9, 8, 5, 7, 2, 6, 3, 4, 1)),
+    }
+    for r, params in [(10, (4, 6, 16321, 802816)), (100, (5, 8, 344345, 21233664)),
+                      (1000, (7, 10, 6329953, 507510784))]:
+        assert bounds(r) == params
+        _, length, d, old = params
+        ranked = list(leading(r))
+        assert ranked[-1] == examples[r]
+        assert len(ranked) == len(set(row for _, row in ranked)) == r
+        assert all(x[0] < y[0] for x, y in zip(ranked, ranked[1:]))
+        base = tuple(range(length, 0, -1))
+        weights = weights_at(length, d)
+        def key(row):
+            return sum((x-y)*w for x, y, w in zip(base, row, weights))
+        assert all(score == key(row) and sorted(row, reverse=True) == list(base)
+                   for score, row in ranked)
+        if length <= 8:
+            assert ranked == sorted((key(row), row) for row in permutations(base))[:r]
+        # Check the heap result against the true leading-block recurrence
+        # on smaller, concrete matrices without relying on the heap update.
+        n = 2*length+1
+        factor = (n+1)**(n-length)
+        short = weights_at(length, n+1)
+        full = by_recurrence(candidates(n)[0])
+        for _, row in ranked:
+            delta = sum((x-y)*w for x, y, w in zip(base, row, short))
+            assert full-by_recurrence((*range(n+1, length, -1), *row)) == factor*delta
+        print(f"A403328 | r={r} L={length} cutoff d={d} (previous {old})")
+
+
 def check_permanents():
     for n in range(2, 8):
         terms = list(nonzero_terms(n))
@@ -166,19 +237,8 @@ def check_permanents():
         assert (direct(b) == winner) == (n <= 6)
         print(f"n={n} | {factorial(n+1):>5} assignments | "
               f"A={direct(a)} B={direct(b)} max={winner} second={second} multiplicity={scores[second]}")
-    # Check the transition at 8 against all 9! assignments by recurrence.
-    n = 8
-    top = candidates(n)[0], second_order(n), third_order(n)
-    first, second, third = map(by_recurrence, top)
-    assert (first, second, third) == (1911086344, 1907366257, 1900811818)
-    assert all(by_recurrence(order) < third
-               for order in permutations(range(1, n+2)) if order not in top)
-    # Check the three leading values independently from the matrix definition.
-    terms = list(nonzero_terms(n))
-    for order, expected in zip(top, (first, second, third)):
-        assert sum(prod(order[j] for j in term) for term in terms) == expected
-    print(f"n=8 | {factorial(9)} assignments | max={first} second={second} "
-          f"third={third} separation={second-third} all three unique")
+    check_ten()
+    check_stable_keys()
     for n in range(7, 20):
         a, b = candidates(n)
         assert by_recurrence(a) > by_recurrence(b)

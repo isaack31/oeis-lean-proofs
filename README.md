@@ -4,6 +4,8 @@ English · [Français](README.fr.md)
 
 **Emile BUNEL HORRIERE** · [English paper, 10 pages](article/oeis-en.pdf) · [French original](article/oeis-2.0.0.pdf) · [Supplement, 5 pages](article/second.pdf) · [Zenodo v3.0.0](https://doi.org/10.5281/zenodo.25151150)
 
+[Fixed ranks and the first ten permanents (PDF, in French)](article/stability.pdf) · [Lean proof](Conjectures/Stability.lean) · [Exact ten-rank threshold](Conjectures/Ten.lean)
+
 This repository contains a counterexample to one OEIS conjecture and a proof of another, together with extensions verified in Lean 4.
 
 | Problem | Result | Proof |
@@ -11,6 +13,7 @@ This repository contains a counterexample to one OEIS conjecture and a proof of 
 | [A402915](https://oeis.org/A402915) · Polyominoes | A 22-cell counterexample and noncongruent pairs at every area from 32 onwards | [Construction](notes/en/families.md) · [Existence in Lean](Conjectures/Family.lean) · [Counting in Lean](Conjectures/FreeBound.lean) |
 | [A403328](https://oeis.org/A403328) · Maximum permanent | The maximizing matrix is unique from order 3 onwards and changes at order 7 | [Argument](notes/en/permanent.md) · [Uniqueness in Lean](Conjectures/Unique.lean) · [Sharp bound in Lean](Conjectures/Margin.lean) |
 | [A403328](https://oeis.org/A403328) · Unrestricted ranks | Second place for every order from 2 onwards, and all three leading matrices with exact gaps for $n\ge8$ | [Supplement](article/second.pdf) · [Second rank](Conjectures/SecondSmall.lean) · [Top three in Lean](Conjectures/Third.lean) |
+| [A403328](https://oeis.org/A403328) · Stabilization | First ten from order 8, stable from order 9 and a theorem for every fixed rank | [Note](article/stability.pdf) · [First ten](Conjectures/Ten.lean) · [Fixed ranks](Conjectures/Stability.lean) |
 
 ## How many polyominoes admit a partner?
 
@@ -52,22 +55,44 @@ Theorem [HT.threeHighest](Conjectures/Third.lean) proves uniqueness, both gaps a
 
 At order 7 the second matrix exchanges the main diagonal and the subdiagonal of the maximum. At order 2 four matrices share the second value. The [small-order proof](Conjectures/SecondSmall.lean) uses 32 comparison rows across orders 3 through 6. The third rank below order 8 is outside the theorem. See the [literature check](notes/en/second-sources.md).
 
+## When do the leading ranks stabilize?
+
+The [six-page note in French](article/stability.pdf) extends the [archived Zenodo v3](https://doi.org/10.5281/zenodo.25151150). [HT.tenHighest](Conjectures/Ten.lean) ranks the ten largest distinct permanents over **all** assignments for each $n\ge8$. Each value has a unique witness with subdiagonal $n+1$ and first row beginning $n,n-1,\ldots,6$. For $n\ge9$ the final five entries, read from left to right, give the following ranking.
+
+| Rank | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Suffix | 54321 | 54312 | 54231 | 54213 | 53421 | 54132 | 53412 | 54123 | 53241 | 45321 |
+
+At order 8 only the last two places switch. Thus [HT.sharpTen](Conjectures/Ten.lean) gives the **exact stabilization threshold of 9**. The gap between ranks 9 and 10 is 409,698 at order 8 and 25,450,000 at order 9. The [prefix lemma](Conjectures/Barrier.lean) reduces the comparison from order 9 onward to 24 permutations and one adjacent transposition.
+
+For every fixed $r$, [HT.Stable.fixedRanks](Conjectures/Stability.lean) produces one ordered list of $r$ suffixes of length $L$ giving the unique witnesses of the first $r$ ranks for **all** $n+1\ge D(L)$. The [loss polynomials](Conjectures/RankPoly.lean) give integer keys that need sorting only once. [HT.Stable.improves](Conjectures/Stability.lean) proves that the [new sufficient threshold](Conjectures/Cutoff.lean) strictly improves the initial draft bound for every $r$. These general bounds on $n$ may be further reduced in particular cases.
+
+| Ranks $r$ | Length $L$ | Initial bound on $n$ | New bound on $n$ |
+|---:|---:|---:|---:|
+| 10 | 6 | 802,815 | 16,320 |
+| 100 | 8 | 21,233,663 | 344,344 |
+| 1,000 | 10 | 507,510,783 | 6,329,952 |
+
+[HT.Stable.fixedRanksTen](Conjectures/StableTen.lean) connects the two results. For every $r\ge10$ the first ten suffixes in the general theorem are exactly those in the table, extended on the left by the necessary descending entries. For example, for the first 100 ranks the length is eight, and each of the first ten suffixes starts with $8,7,6$ followed by its five entries from the table.
+
+Run `python3 ranks.py 100 --limit 10` to display the first ten suffixes of the 100-rank calculation. Omit `--limit 10` for the full list. The [Python program](ranks.py) uses a priority queue of adjacent swaps. Lean certifies the sorting criterion and the exact ten-rank result. The Python implementation is tested separately.
+
 ## Reproduce the checks
 
 Install [Elan](https://lean-lang.org/install/) and Python 3.10 or later. Run the following commands at the repository root. The first run downloads the pinned Mathlib dependencies.
 
 ```sh
-lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Perm.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.BigOperators.NatAntidiagonal Mathlib.Algebra.BigOperators.Intervals Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Tactic.NormNum Mathlib.Tactic.IntervalCases Mathlib.Data.Fintype.Prod Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.List.FinRange
+lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Perm.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.BigOperators.NatAntidiagonal Mathlib.Algebra.BigOperators.Intervals Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Tactic.NormNum Mathlib.Tactic.IntervalCases Mathlib.Data.Fintype.Prod Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.List.FinRange Mathlib.Algebra.Polynomial.Eval.Defs Mathlib.Algebra.Polynomial.Degree.Support Mathlib.Algebra.Polynomial.Degree.Lemmas Mathlib.Data.Fintype.Perm Mathlib.Data.Finset.Sort
 ./verify.sh
 ```
 
-The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 35 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
+The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 57 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
 
-[verify.py](verify.py) checks the original drawing against the Lean coordinates and enumerates every assignment for the top two scores at orders 2 through 7 directly and for the top three at order 8 by recurrence. It also checks the 32 table entries, the three leading scores at order 8 by direct summation and both gap formulas at orders 8 through 19. [verify_extensions.py](verify_extensions.py) checks 18 small pairs, 2,184 distinct free shapes, two polynomial identities and the numerical gap certificates. Both scripts use only the Python standard library. The proofs of the universal statements are in Lean.
+[verify.py](verify.py) checks the original drawing against the Lean coordinates and enumerates every assignment for the top two scores at orders 2 through 7 directly and for the top ten at order 8 by recurrence. At order 9 it enumerates all rows for subdiagonal 10 since the proof excludes smaller subdiagonals. It checks the 32 comparison rows, the top ten scores at both orders by direct summation and the third-to-fourth and ninth-to-tenth gaps through order 80. It also compares the integer-key search against exhaustive sorting at lengths 6 and 8. [verify_extensions.py](verify_extensions.py) checks 18 small pairs, 2,184 distinct free shapes, two polynomial identities and the numerical gap certificates. Both scripts use only the Python standard library. The proofs of the universal statements are in Lean.
 
 ## Build the paper
 
-In [article](article), run `tectonic -X compile oeis-en.tex` for the English translation or `tectonic -X compile article.tex` for the French original. Both use the same vector figures. Run `tectonic -X compile second.tex` for the supplement. With ReportLab installed, `python3 draw.py` regenerates them from the certified coordinates.
+In [article](article), run `tectonic -X compile oeis-en.tex` for the English translation or `tectonic -X compile article.tex` for the French original. Both use the same vector figures. With ReportLab installed, `python3 draw.py` regenerates the figures from the certified coordinates. Run `tectonic -X compile second.tex` for the v3 supplement and `tectonic -X compile stability.tex` for the subsequent note. The ranking table is included and can be rebuilt with `python3 draw_ranks.py` and ReportLab.
 
 The [v2.0.0 release](https://github.com/isaack31/oeis-lean-proofs/releases/tag/v2.0.0) preserves the French paper and the source archive deposited on [Zenodo v2](https://doi.org/10.5281/zenodo.25107722). The English translation was prepared on 12 December 2026.
 
