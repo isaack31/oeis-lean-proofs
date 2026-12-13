@@ -33,6 +33,7 @@ import Conjectures.Sharp
 #check HT.Stable.fixedRanksTen
 #check HT.Stable.fourthGap
 #check HT.Stable.lastGap
+#check HT.Stable.Sharp.R10.threshold
 #check HT.Stable.Sharp.R100.ranks
 #check HT.Stable.Sharp.R100.threshold
 #check HT.Stable.Sharp.R1000.ranks

@@ -29,7 +29,7 @@ run_cmd do
     ``HT.Stable.tenEight,
     ``HT.Stable.tenLarge, ``HT.Stable.tenLoss, ``HT.Stable.fourthGap, ``HT.Stable.lastGap,
     ``HT.tenHighest, ``HT.sharpTen, ``HT.Ranks.agree, ``HT.Stable.fixedRanksTen,
-    ``HT.Stable.Sharp.total_eq, ``HT.Stable.Sharp.fill, ``HT.Stable.Sharp.better,
+    ``HT.Stable.Sharp.R10.threshold, ``HT.Stable.Sharp.total_eq, ``HT.Stable.Sharp.fill, ``HT.Stable.Sharp.better,
     ``HT.Stable.Sharp.certify, ``HT.Stable.Sharp.restrict, ``HT.Stable.Sharp.sharp,
     ``HT.Stable.Sharp.R100.order, ``HT.Stable.Sharp.R100.cols, ``HT.Stable.Sharp.R100.model,
     ``HT.Stable.Sharp.R100.ranks, ``HT.Stable.Sharp.R100.crossing, ``HT.Stable.Sharp.R100.threshold,

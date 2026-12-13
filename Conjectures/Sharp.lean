@@ -2,10 +2,19 @@ import Conjectures.SharpChoice
 import Conjectures.Threshold100
 import Conjectures.Threshold1000
 
-/-! Concrete constrained designs. Rank numbers in comments start at one.
-Only the top-right cell is constrained. All admissible subdiagonals and
+/-! Ordered thresholds and constrained designs. Rank numbers in comments start at one.
+The design examples constrain only the top-right cell. All admissible subdiagonals and
 first rows are included in the comparison. -/
 namespace HT.Stable.Sharp
+
+/-- No fixed list of any suffix length can give the complete first ten
+ranks at every order starting before nine. At order eight the last pair
+is reversed. Both competing lists must agree at order nine. -/
+theorem R10.threshold (N : ℕ) : Stabilizes 10 N ↔ 9 ≤ N := by
+  refine sharp (n := 8) (L := 5) (f := fun i : Fin 10 => ends 9 i)
+    tenLarge 8 9 (by decide) ?_ N
+  rw [entry, entry, formula, formula]
+  decide +kernel
 
 /-- At least five choices on the first-to-last link. Rank 45 is optimal. -/
 theorem cornerFive {n : ℕ} (hn : 90 ≤ n) :
