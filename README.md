@@ -2,6 +2,10 @@
 
 English · [Français](README.fr.md)
 
+**[Zenodo v4](https://doi.org/10.5281/zenodo.25155059)** · [Stabilization of the Largest Permanents of Hessenberg–Toeplitz Matrices (8 pages)](article/stabilization.pdf) · [Exact rankings (CSV)](data/A403328-ranked-suffixes.csv)
+
+For any fixed number of ranks, one ordered list of suffixes gives the leading matrices from an explicit order onward. The least orders are 9, 90 and 611 for the first 10, 100 and 1,000 ranks. Corollary 4 derives the asymptotic minimum suffix length and a subpolynomial bound on the threshold on paper. Lean verifies the finite bounds, all three sharp thresholds and the two constrained examples.
+
 **Emile BUNEL HORRIERE** · [English paper, 10 pages](article/oeis-en.pdf) · [French original](article/oeis-2.0.0.pdf) · [Supplement, 5 pages](article/second.pdf) · [Zenodo v3.0.0](https://doi.org/10.5281/zenodo.25151150)
 
 [Fixed ranks and the first ten permanents (PDF, in French)](article/stability.pdf) · [Lean proof](Conjectures/Stability.lean) · [Exact ten-rank threshold](Conjectures/Ten.lean) · [Sharp thresholds and application (PDF)](article/thresholds.pdf)
@@ -100,6 +104,8 @@ python3 generate_sharp.py
 
 The [benchmark](sharp_ranks.py) compares a fresh heap search with reusing one prepared list. On 20 simulated queries of orders 611 through 630, median total time over 11 paired trials was 106.2 ms versus 22.5 ms including preparation, with identical ranks, matrices and exact permanents. Fresh search was faster for a single cold query. The timings are specific to A403328 on an arm64 Mac with CPython 3.14.5. [The checker](generate_sharp.py) enumerates the suffixes, verifies selected witnesses by direct recurrence and compares the generated Lean data with the tracked files. Use `--write` only to regenerate them.
 
+In the [ranking table](data/A403328-ranked-suffixes.csv), select the group `r` and an order $n$ at least `min_n`. Set the subdiagonal to $d=n+1$ and append `suffix` from left to right to $n,\ldots,L+1$. Columns `c0` through `c7` give the exact loss from the maximum as $d^{n-L}\sum_{j=0}^7 c_jd^j$. The three nested lists contain 10, 100 and 1,000 rows. The command `python3 export_ranks.py` checks the CSV and `--write` regenerates it.
+
 ## Reproduce the checks
 
 Install [Elan](https://lean-lang.org/install/) and Python 3.10 or later. Run the following commands at the repository root. The first run downloads the pinned Mathlib dependencies.
@@ -109,7 +115,7 @@ lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Pe
 ./verify.sh
 ```
 
-The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 90 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
+The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 91 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
 
 [verify.py](verify.py) checks the original drawing against the Lean coordinates and enumerates every assignment for the top two scores at orders 2 through 7 directly and for the top ten at order 8 by recurrence. At order 9 it enumerates all rows for subdiagonal 10 since the proof excludes smaller subdiagonals. It checks the 32 comparison rows, the top ten scores at both orders by direct summation and the third-to-fourth and ninth-to-tenth gaps through order 80. Exhaustive enumeration checks the counts for lengths 4 through 8 and the integer-key order at lengths 5, 6 and 8. [verify_extensions.py](verify_extensions.py) checks 18 small pairs, 2,184 distinct free shapes, two polynomial identities and the numerical gap certificates. Both scripts use only the Python standard library. The proofs of the universal statements are in Lean.
 
@@ -117,7 +123,7 @@ After compilation, run `lake env python3 benchmark_ten.py` in a checkout contain
 
 ## Build the paper
 
-In [article](article), run `tectonic -X compile oeis-en.tex` for the English translation or `tectonic -X compile article.tex` for the French original. Both use the same vector figures. With ReportLab installed, `python3 draw.py` regenerates the figures from the certified coordinates. Run `tectonic -X compile second.tex` for the v3 supplement and `tectonic -X compile stability.tex` and `tectonic -X compile thresholds.tex` for the subsequent notes. The ranking table is included and can be rebuilt with `python3 draw_ranks.py` and ReportLab.
+In [article](article), build the v4 paper with `tectonic -X compile stabilization.tex`. Run `tectonic -X compile oeis-en.tex` for the English translation or `tectonic -X compile article.tex` for the French original. Both use the same vector figures. With ReportLab installed, `python3 draw.py` regenerates the figures from the certified coordinates. Run `tectonic -X compile second.tex` for the v3 supplement and `tectonic -X compile stability.tex` and `tectonic -X compile thresholds.tex` for the subsequent notes. The ranking table is included and can be rebuilt with `python3 draw_ranks.py` and ReportLab.
 
 The [v2.0.0 release](https://github.com/isaack31/oeis-lean-proofs/releases/tag/v2.0.0) preserves the French paper and the source archive deposited on [Zenodo v2](https://doi.org/10.5281/zenodo.25107722). The English translation was prepared on 12 December 2026.
 

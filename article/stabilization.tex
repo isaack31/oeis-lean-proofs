@@ -1,0 +1,499 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,geometry,xcolor,fancyhdr}
+\usepackage{hyperref}
+\geometry{top=25mm,bottom=25mm,left=26mm,right=26mm,headheight=15pt,headsep=13pt}
+\definecolor{teal}{HTML}{075D59}
+\definecolor{ink}{HTML}{173942}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+pdftitle={Stabilization of the Largest Permanents of Hessenberg-Toeplitz Matrices},
+pdfauthor={Emile Bunel Horriere},pdfkeywords={OEIS A403328, permanents, stabilization, Lean 4}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape E. Bunel Horriere}
+\fancyhead[R]{\small\itshape Stabilization of the largest permanents}
+\fancyfoot[L]{\footnotesize\sffamily\color{teal}OEIS A403328\qquad\href{https://doi.org/10.5281/zenodo.25155059}{10.5281/zenodo.25155059}}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\DeclareMathOperator{\per}{per}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\source}[2]{\href{https://github.com/isaack31/oeis-lean-proofs/blob/8b0333d7f4e34ec3e21a3c5c89fab52196e1030a/#1}{\texttt{#2}}}
+\newcommand{\Ak}{A^{(k)}}
+\newcommand{\norm}[1]{\lVert #1\rVert_1}
+\begin{document}
+\thispagestyle{first}
+\begin{center}
+{\LARGE\bfseries\color{ink}Stabilization of the Largest Permanents\\[4pt]
+of Hessenberg--Toeplitz Matrices\par}
+\vspace{10pt}
+{\large Emile Bunel Horriere\par}
+\vspace{4pt}
+{\small 13 December 2026 \quad $\cdot$ \quad Preprint accompanying version 4.0.0}
+\end{center}
+\begin{abstract}
+Assign $1,\ldots,n+1$ bijectively to the subdiagonal and the $n$ upper
+diagonals, including the main diagonal, of an upper Hessenberg--Toeplitz
+matrix of order $n$. For each fixed $r$ and all sufficiently large $n$, each
+of the $r$ largest permanent values is attained by exactly one matrix.
+One ordered list of suffixes independent of $n$ determines these matrices.
+We give an effective bound on the order
+and prove that the least orders of stabilization for $10$, $100$ and $1\,000$
+ranks are $9$, $90$ and $611$. The proof identifies the best way to change
+a prescribed prefix, then compares integer polynomials in the subdiagonal.
+Lean~4 checks the finite bounds, the rankings and the sharp thresholds.
+\end{abstract}
+
+\section{Stabilization at fixed rank}
+For $n\ge2$ write $M(s,a)$ for the matrix determined by a permutation
+$(s,a_0,\ldots,a_{n-1})$ of $1,\ldots,n+1$. Its $(i,j)$ entry is $a_{j-i}$ if
+$j\ge i$, $s$ if $j=i-1$, and zero otherwise. Put $d=n+1$ and
+$A=M(d,(n,n-1,\ldots,1))$. For a word $\pi$ permuting $1,\ldots,L$, put
+\[
+ A_n[\pi]=M(d,(n,n-1,\ldots,L+1,\pi_1,\ldots,\pi_L))\qquad(n\ge L).
+\]
+A list is \emph{complete at rank $r$} if its $r$ matrices have strictly decreasing
+permanents and every other admissible matrix has smaller permanent than
+the last one. Write $N_r$ for the least $N\ge2$ for which there are a length
+$L\le N$ and a fixed ordered list of $r$ words in $S_L$ that give a complete
+ranking for every $n\ge N$.
+
+\begin{thm}\label{main}
+For every $r\ge1$, $N_r$ exists. Let $m$ be the least integer at least two with
+$m!\ge r$ and set $h=m+\lceil\log_2(2m)\rceil$. A single list of length-$L$
+words with $L\le h$ works for all $n\ge h^2 4^h$. The construction in Section~\ref{bound}
+gives the following bounds. The last column gives the exact answer.
+\end{thm}
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Ranks $r$ & Length $L$ & Words $L!$ & Sufficient order & Least order $N_r$\\
+\midrule
+10 & 5 & 120 & $1\,632$ & 9\\
+100 & 6 & 720 & $8\,160$ & 90\\
+$1\,000$ & 8 & $40\,320$ & $172\,172$ & 611\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For example, the ninth and tenth matrices at order nine have suffixes
+\texttt{53241} and \texttt{45321}, respectively. At order ten, prepend $10$
+to their first rows and increase the subdiagonal from $10$ to $11$. The
+two ranks persist under every further extension. At order eight they are
+reversed. This distinction between an eventual ranking and its first
+valid order is the reason for the last two columns.
+
+The proof first isolates a finite family by a strict prefix comparison.
+Within that family, comparing permanents reduces to sorting integer
+polynomials. Section~\ref{bound} shows that the suffix length is
+asymptotically best possible and the sufficient order grows more slowly
+than every positive power of $r$. Sections~\ref{ten} and~\ref{certificate}
+give the sharp finite results.
+\newpage
+\section{The best change to a prefix}\label{prefix}
+Spezia's sequence A403328 records the maximum. Sik conjectured the formula
+$\per A$ for $n\ge7$~\cite{oeis}. McBratney proved it~\cite[Theorem~1]{mc}.
+Our earlier work treats uniqueness and smaller subdiagonals~\cite{v2},
+then the first three ranks~\cite{v3}. The issue for arbitrary $r$ is to
+exclude all competitors that differ from $A$ far from the right end.
+
+Write $\Ak$ for the matrix obtained from $A$ by exchanging positions
+$k$ and $k+1$ of its first row, counting positions from one.
+\begin{lem}\label{barrier}
+Let $n\ge8$, $s=d$ and $2\le p<n$. Among the matrices whose first row
+differs from that of $A$ in at least one of its first $p$ positions, the
+unique maximizer is $A^{(p)}$.
+\end{lem}
+\begin{proof}
+For a row $c$ let $P_j$ be the permanent of the leading block of size $j$,
+$P_0=1$, and $P(x)=\sum_{j=0}^nP_jx^j$. A first-row expansion
+\cite[Eq.~(3), after transposition]{goy} gives
+\[
+ P_j=\sum_{i=0}^{j-1}d^i c_i P_{j-1-i}.
+\]
+Thus $P=(1-\sum_{i<n}d^ic_i x^{i+1})^{-1}$ modulo $x^{n+1}$.
+For another first row $a$, write $Q$ in place of $P$. Set $H_j=[x^j]PQ$ and
+$w_i=d^i H_{n-1-i}$. Subtract the two series and sum by parts, using
+equality of the row sums, to get
+\begin{equation}\label{compare}
+ P_n-Q_n=\sum_{i=0}^{n-1}(c_i-a_i)w_i
+ =\sum_{k=1}^{n-1}\left(\sum_{i<k}(c_i-a_i)\right)(w_{k-1}-w_k).
+\end{equation}
+
+Take $c$ from $\Ak$. Put $\eta=d-c_0\in\{1,2\}$ and
+$e_j=[x^j](1-dx)P$. Then $e_0=1$, $e_1=-\eta$ and
+\begin{equation}\label{growth}
+ e_j=\sum_{i=0}^{j-2} d^i (d c_{i+1}-\eta c_i)P_{j-2-i}>0
+ \qquad(2\le j\le n).
+\end{equation}
+Indeed, substitute the recurrence for $P_{j-1}$ in $P_j-dP_{j-1}$.
+Each factor in parentheses is at least $d-6$ since
+$c_i\le c_{i+1}+2$ and $c_{i+1}\ge1$. Also $P_u\ge c_0P_{u-1}$ for
+$1\le u\le n$, so $e_j\ge c_0 e_{j-1}$ for $3\le j\le n$. This adapts the growth
+argument of McBratney~\cite[Lemma~4]{mc} to allow the first exchange.
+
+For $1\le j<n$ we have
+\[
+ H_j-dH_{j-1}= Q_j-\eta Q_{j-1}+\sum_{i=2}^{j} e_i Q_{j-i}.
+\]
+If $a_0\ge\eta$, the right side is nonnegative, strictly positive for $j\ge2$.
+Since $w_{k-1}-w_k=d^{k-1}(H_{n-k}-dH_{n-k-1})$, only the last
+weight difference can vanish, and then only if $a_0=\eta$.
+
+\newpage
+We next order the adjacent exchanges themselves. The row of $A^{(k+1)}$
+minus that of $\Ak$ is $(1,-2,1)$ at positions $k,k+1,k+2$, zero
+elsewhere. With $e,f$ the respective sequences from \eqref{growth} for
+$\Ak,A^{(k+1)}$, equation~\eqref{compare} gives
+\[
+ \per A^{(k+1)}-\per\Ak
+ =d^{k-1}[x^{n-k}](1-dx)^2P Q
+ =d^{k-1}\sum_{i=0}^{n-k}e_i f_{n-k-i}>0.
+\]
+For $j=n-k=2$ the sum is $e_2+e_1f_1+f_2>0$. For $j\ge3$, group
+$e_j+f_1 e_{j-1}$ and $f_j+e_1 f_{j-1}$. Both are positive since both first
+entries are at least $n-1>2$. Any remaining terms are positive.
+
+Finally, suppose $a$ misses the prescribed prefix. If its first $k$ entries
+sum to less than those of $A$ for some $2\le k\le p$, use $\Ak$ as
+reference. Its prefix sums agree with those of $A$ except at $k$, where
+the deficit is one. They therefore dominate those of $a$. Here $\eta=1$.
+Equality in~\eqref{compare} forces identical rows, since if $a_0=1$ the first
+summand of the prefix comparison is already positive. If no such $k$
+exists, equality of all the prefix sums from $2$ through $p$ forces the first
+two entries to be interchanged and the rest of that prefix to be unchanged.
+Use $A^{(1)}$ as reference. Now $a_0=n-1>2=\eta$, so the same comparison
+applies. Strict ordering of the exchanges proves the claim.
+\end{proof}
+
+\section{Polynomial losses}\label{polys}
+Put $z=1/d$. Measure loss in units of $d^{n-1}$. The normalized leading
+blocks of the descending row satisfy $q_0=1$ and
+$q_j=\sum_{i=1}^j(1-iz)q_{j-i}$ for $1\le j\le n$. Extend this recurrence
+formally and set
+\[
+ q(x)=\sum_{j\ge0}q_j(z)x^j=\frac{(1-x)^2}{1-(3-z)x+2x^2},
+ \qquad h_j(z)=[x^j]q(x)^2 .
+\]
+When $2L\le d$, the blocks through size $L-1$ are unchanged by a suffix
+of length $L$. In~\eqref{compare} only the final $L$ weights matter. At
+position $n-j$ with $0\le j<L$, counted from one, $H_j=d^j h_j(1/d)$, so the weight
+is $d^{n-1}h_j(1/d)$. Thus
+\begin{equation}\label{loss}
+ \frac{\per A-\per A_n[\pi]}{d^{n-1}}=C_\pi(z)
+ =\sum_{j=0}^{L-1}(j+1-\pi_{L-j})h_j(z).
+\end{equation}
+By induction $q_j$ has degree $j$ and leading coefficient $(-1)^j$, so
+$h_j$ has degree $j$ and leading coefficient $(-1)^j(j+1)$. Thus distinct
+words of a common length give distinct loss polynomials. Write
+$K_\pi(d)=d^{L-1}C_\pi(1/d)$. The signed gap from $\per A$ is
+$d^{n-L}K_\pi(d)$, with $K_\pi$ an integer polynomial.
+
+For instance, take $L=3$ and $\pi=(2,3,1)$. Then
+$C_\pi=h_2-h_1=3-8z+3z^2$ and $K_\pi(d)=3d^2-8d+3$. For $n\ge8$
+this suffix gives the third rank~\cite{v3}. Adding an unchanged descending
+prefix to the word leaves $C_\pi$ unchanged and multiplies $K_\pi$ by
+one factor of $d$ per added entry. Thus words of different lengths
+can represent the same matrix.
+
+\newpage
+\section{An effective stabilization bound}\label{bound}
+Fix $\ell\ge4$, $n\ge8$ and $d\ge2(\ell+1)$. The best competitor with
+$s=d$ outside the prescribed prefix of length $n-\ell$ is $A^{(n-\ell)}$,
+by Lemma~\ref{barrier}. Its normalized loss is
+$h_\ell-h_{\ell-1}$ by~\eqref{loss} with length $\ell+1$. At $z=0$ we have
+$q(x)=(1-x)/(1-2x)$. Hence the weights $v_j=h_j(0)$ and the constant
+term of the outside loss are
+\[
+ v_0=1,\quad v_j=(j+3)2^{j-2}\ (j\ge1),\qquad
+ E_\ell=v_\ell-v_{\ell-1}=(\ell+4)2^{\ell-3}.
+\]
+Define
+\[
+ R_\ell=\#\{\pi\in S_\ell:C_\pi(0)+2\le E_\ell\},
+ \qquad L=\min\{\ell\ge4:R_\ell\ge r\}.
+\]
+To see that $L\le h$ with $m,h$ as in Theorem~\ref{main}, permute just
+the last $m$ entries of a word of length $h$ in descending order. Each
+of these $m!$ choices has constant loss at most
+\[
+ (m-1)\sum_{j=0}^{m-1}v_j=(m^2-1)2^{m-2}<E_h.
+\]
+Indeed $2^{h-m}\ge2m$. The two sides of the strict inequality are even
+for $m\ge3$, while $m=2$ gives $3<16$. Thus the margin is at least two.
+
+For a polynomial $g$ let $\norm{g}$ be the sum of absolute coefficients.
+To bound the norms of $q_j$ and $h_j$ respectively use
+\[
+ M_0=1,\quad M_{j+1}=\sum_{i=0}^j(i+2)M_{j-i},\qquad
+ J_j=\sum_{i=0}^j M_iM_{j-i}.
+\]
+The bounds follow from the recurrence and submultiplicativity. Set
+\[
+ B=(L-1)\sum_{j=0}^{L-1}J_j,\qquad U=B+J_L+J_{L-1},\qquad
+ D(L)=1+\max\{B,\lfloor U/2\rfloor\}.
+\]
+\begin{prop}\label{effective}
+Sort the words of length $L$ by increasing $K_\pi(D(L))$. For every
+$n\ge D(L)-1$, the first $r$ words give a complete ranking.
+\end{prop}
+\begin{proof}
+Take $d\ge D(L)$. The sum $J_0+J_1+J_2=23$ gives $D(L)\ge2L+10$.
+In $C_\pi-C_\sigma$ the multiplier of each $h_j$ is a difference of two
+digits, of magnitude at most $L-1$. Thus $\norm{C_\pi-C_\sigma}\le B$.
+After factoring out the lowest nonzero power of $z$, the constant term
+is a nonzero integer and the remaining terms have magnitude at most
+$B/d<1$ in total. Every comparison therefore keeps its strict sign for
+all $d\ge D(L)$.
+
+\newpage
+For each of the $R_L$ selected words the difference
+$h_L-h_{L-1}-C_\pi$ has constant term at least two, and its remaining
+terms contribute at most $U/d<2$ in magnitude. At least $r$ words
+therefore beat the best outside competitor at $s=d$.
+
+For $s\le n$ and $n\ge9$ we use the bound in the proof of
+\cite[Theorem~5]{v2}, also formalized as
+\source{Conjectures/Margin.lean}{HT.largerGap}. The unnormalized loss exceeds
+$5n^n$. Since $(1+1/n)^n<3$, the normalized loss exceeds $5d/3$.
+Every word of length $L$ costs at most $\norm{C_\pi}\le B<d$.
+This excludes all remaining matrices and proves the proposition.
+\end{proof}
+
+\subsection{Dependence on the number of ranks}
+The width bound is close to the counting obstruction. Let $L_*(r)$
+be the shortest common suffix length that works eventually. For $r\ge3$
+any list needs $r$ distinct permutations. In particular
+\[
+ m\le L_*(r)\le L\le m+\lceil\log_2(2m)\rceil .
+\]
+Moreover $M_j\le4^j$ by induction, as $\sum_{i\ge0}(i+2)/4^i=28/9<4$.
+Consequently $J_j\le(j+1)4^j$ and
+\[
+ D(L)-1\le U\le
+ \left(\frac{L(L-1)}3+L+1+\frac L4\right)4^L\le L^2 4^L.
+\]
+This proves the general bound in Theorem~\ref{main}. Counting the words in
+the definition gives $(R_4,\ldots,R_8)=(9,30,104,412,1870)$,
+yielding the sufficient orders on the first page.
+
+\begin{cor}\label{asymptotic}
+As $r\to\infty$ the minimum suffix length is asymptotic to
+$\log r/\log\log r$, and
+\[
+ N_r\le\exp\!\left((\log 4+o(1))\frac{\log r}{\log\log r}\right).
+\]
+In particular, for any fixed $a>0$, all sufficiently large $n$ admit
+a complete ranking of the first $\lfloor n^a\rfloor$ matrices that
+continues to work for that many ranks at every larger order.
+\end{cor}
+\begin{proof}
+From $(m-1)!<r\le m!$ and Stirling's formula we get
+$m\sim\log r/\log\log r$. Both $L_*(r)$ and $h$ are asymptotic to $m$.
+Apply $N_r\le h^2 4^h$ and then take $r=\lfloor n^a\rfloor$, for which
+the right-hand side is $n^{o(1)}$.
+\end{proof}
+
+The sharp thresholds below concern the order of the witnesses. The
+unordered set may stabilize earlier. To see why a single inversion suffices
+for minimality, suppose the list at $N$ is unique and two entries exchange
+order at $N-1$. A competing fixed list valid from $N-1$ must agree at $N$.
+Removing the first entry of each row of parameters and reducing $s$ by
+one recovers the same witnesses at $N-1$, a contradiction.
+
+\newpage
+\section{The first ten matrices}\label{ten}
+For $n\ge9$ write $z=1/d$. The normalized losses of the first four
+adjacent exchanges from the right, $h_j-h_{j-1}$ for $1\le j\le4$, are
+\[
+\begin{aligned}
+ a&=1-2z,& b&=3-8z+3z^2,\\
+ c&=7-26z+21z^2-4z^3,&
+ e&=16-76z+96z^2-40z^3+5z^4.
+\end{aligned}
+\]
+For $0<z\le1/10$ the following inequalities hold.
+\begin{equation}\label{small}
+\begin{gathered}
+ 0<2a<b,\qquad 2b<c<2b+a,\\
+ c+2b<e<\min\{2c+b,\ c+2b+3a,\ 16\}.
+\end{gathered}
+\end{equation}
+For a direct sign check, replace $z$ by $1/(10+x)$ and multiply each
+right-minus-left difference by $(10+x)^4$. All resulting coefficients
+are nonnegative with positive constant term.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}rcl@{\qquad\qquad}rcl@{}}
+\toprule
+Rank & Suffix & Loss & Rank & Suffix & Loss\\
+\midrule
+1 & \texttt{54321} & $0$   & 6  & \texttt{54132} & $2b+a$\\
+2 & \texttt{54312} & $a$   & 7  & \texttt{53412} & $c+a$\\
+3 & \texttt{54231} & $b$   & 8  & \texttt{54123} & $2b+2a$\\
+4 & \texttt{54213} & $b+2a$& 9  & \texttt{53241} & $c+2b$\\
+5 & \texttt{53421} & $c$   & 10 & \texttt{45321} & $e$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a permutation $(u,v,w,t)$ of the last four digits the loss is
+$(4-u)c+(7-u-v)b+(t-1)a$ by~\eqref{loss}. All six choices with $u=4$
+occur in the table. Of the choices with $u=3$, the three omitted words
+\texttt{3214}, \texttt{3142}, \texttt{3124} cost at least $c+2b+3a$ by
+\eqref{small}. If $u\le2$ the cost is at least $2c+b$. Lemma~\ref{barrier}
+with $p=n-4$ gives \texttt{45321} as the single best outside suffix
+at $s=d$. For $s\le n$ the loss exceeds $5d/3>16$. This proves the table.
+
+At $n=8$ one can instead evaluate the recurrence of Section~\ref{prefix}
+on all $9!$ assignments, grouping identical values. The first eight suffixes
+agree with the table. The last two exchange places, each still unique.
+The Lean proof reduces this check to $5!$ words by the prefix lemma,
+an outside comparison and the smaller-subdiagonal bound at order eight~\cite[Theorem~5]{v2}.
+The ninth permanent exceeds the tenth by $409\,698$ there. For $n\ge9$
+their difference, with $x=n-9$, is
+\[
+ d^{n-5}(2545+3144x+849x^2+86x^3+3x^4).
+\]
+Thus $N_{10}=9$. For comparison, the gap between ranks three and four
+is $2(n-1)d^{n-2}$ for every $n\ge8$.
+
+\newpage
+\section{Certifying 100 and 1\,000 ranks}\label{certificate}
+Set $(r,L,N)=(100,6,90)$ or $(1\,000,8,611)$ and let $u$ be the last
+of the $r$ words returned by Proposition~\ref{effective}. To verify the
+smaller candidate threshold $N$, put $D=N+1$ and $t=d-D$. The weights
+of the word in~\eqref{loss} give nonnegative integer scores
+\[
+ S_j(\pi)=[t^j]\sum_{i=0}^{L-1}\pi_{L-i}\,(D+t)^{L-1}h_i(1/(D+t))
+ \quad (0\le j<L).
+\]
+To see nonnegativity, put $B_j=d^j q_j(1/d)$, so $B_0=1$ and
+$B_j=\sum_{k=1}^j d^{k-1}(d-k)B_{j-k}$. For $1\le j\le L$ all factors
+$d-k=D-k+t$ have nonnegative coefficients. It follows by induction
+and convolution that $d^{L-1}h_i(1/d)=d^{L-1-i}\sum_{k=0}^i B_k B_{i-k}$
+has nonnegative integer coefficients in $t$ for $0\le i<L$.
+The files \source{Conjectures/Sharp100.lean}{Sharp100.lean} and
+\source{Conjectures/Sharp1000.lean}{Sharp1000.lean} give the corresponding
+weight tables and words. The identities with the loss polynomials are
+checked symbolically. For the decreasing word $\delta$,
+\[
+ K_\pi(D+t)=\sum_{j=0}^{L-1}\bigl(S_j(\delta)-S_j(\pi)\bigr)t^j.
+\]
+It suffices to check adjacent comparisons and one count per coefficient.
+Along the proposed list, $S_0$ decreases strictly and the other scores are
+nonincreasing. Count the words among all $L!$ permutations satisfying
+$S_0(\pi)\ge S_0(u)$ for $j=0$, or $S_j(\pi)>S_j(u)$ for $j>0$.
+In order of increasing degree the counts are
+\[
+\begin{array}{c|rrrrrrrr}
+ r &0&1&2&3&4&5&6&7\\ \hline
+ 100&100&99&99&99&99&99&&\\
+ 1\,000&1\,000&999&999&999&999&999&999&996
+\end{array}
+\]
+For each count $c_j$, the first $c_j$ words satisfy the test, as one checks
+at the last of those words. Thus every omitted word scores strictly less
+than $u$ at degree zero and no more at any higher degree. This proves
+strict separation for every $t\ge0$, including ties in higher coefficients.
+
+To reproduce a count, let $v_i$ be the weight of the next digit and $B$ the set
+of available digits. The number of completions scoring at least $b$ is
+$\sum_{a\in B}F(i+1,B\setminus\{a\},b-v_i a)$, where $F$ denotes the
+same count on the remaining positions. Return $|B|!$ for $b\le0$ and zero
+for $b>L$ times the sum of remaining weights. These branches also handle
+the empty set. Each permutation occurs once, by its next digit.
+
+To exclude other prefixes, put
+$G_L(d)=d^L(h_L(1/d)-h_{L-1}(1/d))$. For both rows of the following
+table, expansion in $t=d-D$ gives nonnegative coefficients and positive
+constants for
+\[
+ G_L(d)-dK_u(d),\qquad C d^{L-1}-K_u(d).
+\]
+The first polynomial gives the strict comparison of Lemma~\ref{barrier}.
+The second bounds the normalized loss by $C\le5D/3$, excluding $s\le n$.
+
+\newpage
+\begin{center}
+\begin{tabular}{@{}rrrrll@{}}
+\toprule
+$r$ & $D$ & $C$ & Ranks & Last word $u$ & Pair in eventual order\\
+\midrule
+100 & 91 & 76 & 31, 32 & \texttt{546123} & \texttt{651243}, \texttt{564321}\\
+$1\,000$ & 612 & 280 & 416, 417 & \texttt{85726341} & \texttt{87521346}, \texttt{78654321}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two polynomial comparisons can be reproduced directly from
+\eqref{loss} and the displayed words. For the pair $(\pi,\sigma)$ in each
+row the signed difference
+$(\per A_n[\pi]-\per A_n[\sigma])/d^{n-L}=K_\sigma(d)-K_\pi(d)$ is
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$r$ & $n=N-1$ & $n=N$\\
+\midrule
+100 & $-56\,515\,956$ & $7\,160\,693$\\
+$1\,000$ & $-23\,640\,906\,608\,414\,350$ & $28\,278\,893\,879\,958\,700$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $N-1$ the loss identity still applies since $2L\le N$. The inversions
+prove $N_{100}=90$ and $N_{1000}=611$, completing Theorem~\ref{main}.
+
+\section{Constrained maxima and verification}
+A complete list solves an additional constrained problem whenever it
+contains a feasible matrix. Take the first feasible entry. All earlier entries
+fail the test, and all later or
+unlisted matrices have strictly smaller permanent. For $n\ge90$, requiring
+$a_{n-1}\ge5$ selects rank 45 with suffix \texttt{643215}. For $n\ge611$,
+requiring $a_{n-1}\ge7$ selects rank 799 with suffix \texttt{86543217}.
+These are sufficient orders for the two applications. If no listed matrix
+is feasible, this argument gives no constrained maximum.
+
+The archive includes integer certificates and proofs in Lean and Mathlib
+4.24.0. The general theorem
+\source{Conjectures/Stability.lean}{HT.Stable.fixedRanks} and the threshold
+theorems for \source{Conjectures/Sharp.lean}{10},
+\source{Conjectures/Threshold100.lean}{100} and
+\source{Conjectures/Threshold1000.lean}{1000} ranks use Mathlib's permutation
+sum. \source{Conjectures/Sharp.lean}{Sharp.lean} also gives the two
+constrained optima. Corollary~\ref{asymptotic} is a pen-and-paper deduction
+from the finite bounds. Run \texttt{./verify.sh} to build, audit the axioms
+of 91 declarations and check the tables independently in Python. The command
+\texttt{python3 sharp\_ranks.py 1000 611 --corner-min 7 --limit 1} prints
+the second example.
+
+The file \source{data/A403328-ranked-suffixes.csv}{A403328-ranked-suffixes.csv} has one group per value
+$r=10,100,1000$. Within a group, read the suffix from left to right and
+use the indicated minimum order. The columns \texttt{c0} through \texttt{c7}
+give the coefficients of $K_\pi(d)$ in ascending powers of $d$,
+with zero padding. These data allow exact evaluation via~\eqref{loss}.
+
+{\footnotesize\textbf{Disclosure.} OpenAI Codex assisted with the arguments, formalization,
+writing and cross-checks. This preprint has not been independently peer reviewed by
+a human. No priority claim is made.}
+
+\begingroup\footnotesize
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{oeis} S. Spezia. \href{https://oeis.org/A403328}{A403328},
+\emph{The On-Line Encyclopedia of Integer Sequences}. Conjecture by F. Sik.
+\bibitem{mc} M. McBratney. \emph{The Maximum Permanent of a Hessenberg--Toeplitz
+Matrix with Entries $1,2,\ldots,n+1$}. Zenodo v1.4, paper v0.5, 2026.
+\doi{10.5281/zenodo.25110793}.
+\bibitem{goy} T. Goy. Pell numbers identities from Toeplitz--Hessenberg determinants and
+permanents. \emph{Novi Sad J. Math.} 49(2), 87--94 (2019). \doi{10.30755/NSJOM.08406}.
+\bibitem{v2} E. Bunel Horriere. \emph{Polyominos homométriques et permanents extrémaux
+de matrices de Hessenberg--Toeplitz}. Zenodo v2.0.0, 2026. \doi{10.5281/zenodo.25107722}.
+\bibitem{v3} E. Bunel Horriere. \emph{The three largest permanents in OEIS A403328}.
+Supplement to the preceding work, Zenodo v3.0.0, 2026. \doi{10.5281/zenodo.25151150}.
+\end{thebibliography}
+\endgroup
+\end{document}
