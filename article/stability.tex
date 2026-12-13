@@ -50,9 +50,9 @@ de la définition du permanent par somme sur les permutations. Lean vérifie
 l'admissibilité de chaque matrice, l'ordre strict et l'exclusion de toutes les autres.
 
 \rub{Quel gain pour un calcul plus grand ?}
-Si l'on demande les cent premiers rangs, huit entrées suffisent à décrire chaque
-matrice dès $n=344\,344$. Les trois premières de ces huit entrées valent $8,7,6$
-pour les dix matrices en tête. On retrouve donc directement le tableau ci-dessus.
+Pour les cent premiers rangs, six entrées suffisent dès $n=8\,160$. Il reste
+$6!=720$ fins de ligne à comparer au lieu des $8!=40\,320$ de la borne précédente.
+Les dix premières commencent par 6 et se terminent par les cinq chiffres du tableau.
 
 \newpage
 \titre{02 \quad LEMME}{Le coût exact d'un changement de préfixe}
@@ -151,19 +151,16 @@ supérieure à $5n^n/d^{n-1}>5d/3>16$, car $(1+1/n)^n<3$. Le calcul de la page 6
 
 \newpage
 \titre{04 \quad GÉNÉRALISATION}{Stabilisation à tout rang fixé}
-Pour $r\ge1$, soit $m$ le plus petit entier $\ge2$ tel que $m!\ge r$.
-On choisit le plus petit entier $L\ge\max(4,m)$ satisfaisant
-\[
-  (m^2-1)\,2^{m-2} < (L+4)\,2^{L-3}.
-\]
-Un tel entier existe puisque $L_0=m+\lceil\log_2(2m)\rceil$ convient.
+Fixons un nombre $r\ge1$ de rangs. Pour décrire les $r$ meilleures matrices de
+tout ordre assez grand, il suffit de classer une fois les fins de ligne d'une longueur
+$L$ qui dépend seulement de $r$.
 
 \rub{Théorème}
 Il existe une liste ordonnée de $r$ permutations de $1,\ldots,L$ qui donne, pour
 \textbf{tout $n$ tel que $n+1\ge D(L)$}, les $r$ plus grands permanents distincts,
-chacun atteint par une seule matrice. La borne $D(L)$ est définie page 5.
+chacun atteint par une seule matrice. La borne $D(L)$ est donnée page 5.
 On prend $s=n+1$ et on complète le début de ligne $n,n-1,\ldots,L+1$ par la
-permutation du rang voulu. La liste est choisie une fois pour toutes, indépendamment de $n$.
+permutation du rang voulu.
 
 \rub{Chaque fin donne un polynôme}
 Soit $\pi=(\pi_1,\ldots,\pi_\ell)$ une permutation de $1,\ldots,\ell$ qui remplace
@@ -182,84 +179,97 @@ Chaque $q_j$ est de degré $j$ et de coefficient dominant $(-1)^j$, par récurre
 Ainsi $h_j$ a pour terme dominant $(-1)^j(j+1)z^j$. Deux fins distinctes de même
 longueur donnent des polynômes distincts.
 
-\rub{Une clé entière par fin de ligne}
-Pour $\ell=L$, posons $K_\pi(d)=d^{L-1}C_\pi(1/d)$. C'est un polynôme entier et
+\rub{Compter les candidats qui battent l'échange extérieur}
+À $z=0$, $q(x)=(1-x)/(1-2x)$. Ainsi $w_0=h_0(0)=1$ et
+$w_j=h_j(0)=(j+3)2^{j-2}$ pour $j\ge1$. Pour chaque $\ell\ge4$, la perte
+$h_\ell-h_{\ell-1}$ de l'échange en position $n-\ell$ a pour constante
+$E_\ell=(\ell+4)2^{\ell-3}$. On retient
 \[
- \pma A-\pma M_\pi=d^{n-L}K_\pi(d).
+ N_\ell=\#\{\pi\in S_\ell:C_\pi(0)+2\le E_\ell\},
+ \qquad L=\min\{\ell\ge4:N_\ell\ge r\}.
 \]
-Il suffit de trier les clés $K_\pi(D(L))$ par ordre croissant et de retenir les $r$
-premières. La page suivante montre que l'ordre de toutes les clés reste strict et inchangé,
-et qu'aucune matrice extérieure à cette liste de $L!$ candidates ne s'intercale
-parmi les $r$ premières.
-
-\rub{Pourquoi le terme constant ne suffit pas}
-Les fins $3421$ et $4132$ donnent les pertes $c$ et $2b+a$. Toutes deux tendent
-vers 7 quand $n$ augmente. Pourtant $2b+a-c=8z-15z^2+4z^3>0$ pour
-$0<z\le1/10$. Le terme linéaire explique l'ordre strict aux rangs 5 et 6.
+Il suffit donc de trouver $r$ fins avec deux unités de marge. Ce minimum existe.
+Soit $m$ le plus petit entier $\ge2$ avec $m!\ge r$. Pour toute $\ell\ge m$,
+les $m!$ permutations des $m$ dernières entrées, prolongées à gauche dans l'ordre
+décroissant, ont une perte constante majorée par
+\[
+ (m-1)\sum_{j=0}^{m-1}w_j=(m^2-1)2^{m-2}.
+\]
+Cette borne devient strictement inférieure à $E_\ell$. Dès que cela arrive,
+l'écart vaut au moins 2 par parité pour $m\ge3$, et directement pour $m=2$
+puisque $E_\ell\ge16$.
 
 \newpage
-\titre{05 \quad PREUVE}{Un seuil suffisant plus petit}
-Écrivons $\|f\|$ pour la somme des valeurs absolues des coefficients de $f$.
+\titre{05 \quad PREUVE}{Diviser au moins par deux la borne sur l'ordre}
+Notons $\|f\|$ la somme des valeurs absolues des coefficients de $f$.
 La récurrence de la page 4 donne $\|q_j\|\le M_j$ et $\|h_j\|\le J_j$, avec
 \[
- M_0=1,\quad M_{j+1}=\sum_{i=0}^j(i+2)M_{j-i},\qquad
- J_j=\sum_{i=0}^j M_i M_{j-i}.
+ M_0=1,\quad M_{j+1}=\sum_{i=0}^j(i+2)M_{j-i},\qquad J_j=\sum_{i=0}^j M_i M_{j-i}.
 \]
 En effet, $\|1-(i+1)z\|=i+2$ et la norme d'un produit est au plus le produit
-des normes. Pour toute fin de longueur $L$, $\|C_\pi\|\le B$ où
-$B=(L-1)\sum_{j=0}^{L-1}J_j$. Posons
+des normes. Posons $B=(L-1)\sum_{j<L}J_j$ et $U=B+J_L+J_{L-1}$. On prend
 \[
- \boxed{D(L)=\max\{2L+10,\ 2B+1,\ B+J_L+J_{L-1}+1\}.}
+ \boxed{D(L)=1+\max\{B,\lfloor U/2\rfloor\}.}
 \]
+Comme $\sum_{j<3}J_j=23$ et $L\ge4$, on a $D(L)\ge2L+10$.
+La formule de perte vaut donc jusqu'aux fins de longueur $L+1$ pour $d\ge D(L)$.
 
-\rub{Les signes sont fixés dès $d\ge D(L)$}
-Le premier terme de ce maximum assure $n\ge2L+1$. La formule de perte vaut donc
-jusqu'aux fins de longueur $L+1$. Une différence de deux pertes de longueur $L$
-a une norme au plus $2B$. Comparer une de ces pertes à $h_L-h_{L-1}$ demande
-au plus $B+J_L+J_{L-1}$. Pour toute différence non nulle, la norme est ainsi
-strictement inférieure à $d$. À $z=1/d$, après division par la plus petite puissance
-de $z$ présente, le premier coefficient est un entier non nul et le reste est
-de module strictement inférieur à 1. Le signe est donc celui de ce coefficient.
+\rub{Comparer deux fins directement}
+Dans $C_\pi-C_\sigma$, le multiplicateur de $h_j$ est
+$\sigma_{L-j}-\pi_{L-j}$. Son module est au plus $L-1$. Ainsi la norme de la
+différence est au plus $B$, ce qui économise un facteur 2 sur la majoration séparée.
+Si $\pi\ne\sigma$, le premier coefficient non nul est un entier de module au moins 1.
+À $z=1/d$, après division par la puissance de $z$ correspondante, le reste a un
+module au plus $B/d<1$. Le signe est fixé, même en cas d'égalité des constantes.
 
-\rub{Exclusion de tous les autres candidats}
-À $z=0$, $q(x)=(1-x)/(1-2x)$, donc $h_0(0)=1$ et $h_j(0)=(j+3)2^{j-2}$
-pour $j\ge1$. Pour les $m!$ permutations des $m$ dernières entrées, la perte à $z=0$
-est au plus
+\rub{Exclure les autres matrices}
+Pour chacune des $N_L$ fins retenues, $h_L-h_{L-1}-C_\pi$ a une constante
+au moins égale à 2. Les termes suivants ont ensemble un module au plus
+$U/d<2$. Ces fins devancent donc strictement le meilleur concurrent à $s=d$
+hors des $L!$ fins par le lemme de la page 2. Pour $s\le n$, la page 3 assure
+une perte supérieure à $5d/3$, tandis que chaque fin coûte au plus $B<d$.
+
+On peut trier une seule fois les $L!$ clés entières $K_\pi(D(L))$ par ordre croissant,
+où $K_\pi(d)=d^{L-1}C_\pi(1/d)$. En effet,
+$\pma A-\pma M_\pi=d^{n-L}K_\pi(d)$. Les $r$ premières clés donnent la liste annoncée.
+
+\rub{Comparaison avec la borne précédente}
+Dans la \href{https://github.com/isaack31/oeis-lean-proofs/blob/0f7ef2f8f98317ab5e91f9f65a95ff647ac75048/article/stability.pdf}{note précédente},
+la longueur $L'$ était la première $\ell\ge\max(4,m)$ vérifiant
+$(m^2-1)2^{m-2}<E_\ell$. La page 4 donne $L\le L'$. À longueur égale, la borne
+précédente sur $n$ valait $\max(2B,U)$. La nouvelle en est la moitié arrondie
+à l'entier inférieur. Les récurrences donnent
+$M_{j+1}\ge2M_j$, puis $J_{j+1}\ge2J_j$. Réduire la longueur ne peut donc
+augmenter la borne. Pour tout $r$, on obtient
 \[
- (m-1)\sum_{j=0}^{m-1}h_j(0)=(m^2-1)2^{m-2}<(L+4)2^{L-3}.
+ 2\bigl(D(L)-1\bigr)\le D_{\mathrm{ancien}}(L')-1.
 \]
-Le membre de droite est la valeur à zéro de $h_L-h_{L-1}$, perte de l'échange en
-position $n-L$. Celui-ci est le meilleur concurrent à $s=d$ hors des $L!$ fins
-par le lemme de la page 2. Les $m!\ge r$ candidats le devancent donc dès
-$d\ge D(L)$. Enfin, toute fin de longueur $L$ coûte au plus $B<d/2$ alors
-qu'une sous-diagonale plus petite coûte plus de $5d/3$ par la page 3.
-
-\rub{Amélioration stricte de la borne initiale}
-Par récurrence, $M_j\le4^j$ puisque $\sum_{i\ge0}(i+2)4^{-i-1}=7/9$. Ainsi
-$J_j\le(j+1)4^j$ et $3\sum_{j<L}J_j\le L4^L$. D'où $3B\le L^2 4^L$ et
-$J_L+J_{L-1}+1\le(2L+2)4^L$. Pour $L\ge4$, on a $3(2L+2)<2L^2$.
-Les trois termes du maximum sont donc strictement inférieurs à $L^2 4^L$.
-Comme $L\le L_0$, on obtient $D(L)<L_0^2 4^{L_0}$ pour tout $r$.
 
 \newpage
 \titre{06 \quad APPLICATIONS ET CONTRÔLES}{Du seuil général au seuil exact}
-Le tableau donne des bornes suffisantes sur \textbf{l'ordre $n$}, en retranchant 1
-aux bornes sur $d$. La colonne initiale utilise $L_0^2 4^{L_0}-1$.
+Pour calculer $N_L$, on réécrit $C_\pi(0)+2\le E_L$ sous la forme
+\[
+ \sum_{j=0}^{L-1}\pi_{L-j}w_j\ \ge\
+ \sum_{j=0}^{L-1}(j+1)w_j+2-E_L.
+\]
+On fixe les entrées de gauche à droite. Chaque choix retire une valeur disponible
+et réduit le score encore requis de $\pi_{L-j}w_j$. Dès que le score est atteint,
+les $k$ valeurs restantes donnent $k!$ possibilités. On écarte les branches
+dont le score maximum possible reste insuffisant.
 \begin{center}
 \renewcommand{\arraystretch}{1.16}
 \begin{tabular}{r r r r r r}
 \toprule
-\textbf{Rangs $r$} & $m$ & $L_0$ & $L$ & \textbf{Borne initiale} & \textbf{Nouvelle borne} \\
+\textbf{Rangs $r$} & $L'$ & $L$ & $N_L$ & \textbf{Ancienne borne sur $n$} & \textbf{Borne sur $n$} \\
 \midrule
-10 & 4 & 7 & 6 & $802\,815$ & $16\,320$ \\
-100 & 5 & 9 & 8 & $21\,233\,663$ & $344\,344$ \\
-$1\,000$ & 7 & 11 & 10 & $507\,510\,783$ & $6\,329\,952$ \\
+10 & 6 & 5 & 30 & $16\,320$ & $1\,632$ \\
+100 & 8 & 6 & 104 & $344\,344$ & $8\,160$ \\
+$1\,000$ & 10 & 8 & $1\,870$ & $6\,329\,952$ & $172\,172$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-Pour les cent premiers rangs, le calcul se ramène à trier au plus $8!=40\,320$
-fins, quelle que soit la taille de la matrice au-delà de la borne. La minimalité
-de ces bornes générales n'est pas établie.
+Ces bornes sont suffisantes. $N_L$ compte les fins ayant la marge demandée.
+D'autres fins peuvent elles aussi battre l'échange extérieur.
 
 \rub{Pourquoi 9 est le seuil exact pour les dix premiers}
 La comparaison directe des polynômes de la page 3 suffit pour tout $n\ge9$.
@@ -274,8 +284,10 @@ la comparaison de la \vdeux{}. L'inversion interdit tout seuil plus petit.
 
 \rub{Preuves et reproduction}
 Dans le \href{https://github.com/isaack31/oeis-lean-proofs}{dépôt des preuves},
-\href{https://github.com/isaack31/oeis-lean-proofs/blob/main/Conjectures/Stability.lean}{\texttt{HT.Stable.fixedRanks} et \texttt{HT.Stable.improves}}
+\href{https://github.com/isaack31/oeis-lean-proofs/blob/main/Conjectures/Stability.lean}{\texttt{HT.Stable.fixedRanks} et \texttt{HT.Stable.halves}}
 établissent la stabilisation et la réduction de la borne.
+\href{https://github.com/isaack31/oeis-lean-proofs/blob/main/Conjectures/Capacity.lean}{\texttt{HT.Stable.capacity\_eq}}
+justifie le dénombrement sans doublons.
 \href{https://github.com/isaack31/oeis-lean-proofs/blob/main/Conjectures/Ten.lean}{\texttt{HT.tenHighest} et \texttt{HT.sharpTen}}
 certifient le classement et son seuil exact. Pour tout $r\ge10$,
 \href{https://github.com/isaack31/oeis-lean-proofs/blob/main/Conjectures/StableTen.lean}{\texttt{HT.Stable.fixedRanksTen}}
@@ -287,7 +299,7 @@ Le contrôle indépendant parcourt les $9!$ affectations à l'ordre 8 et les $9!
 à $s=10$ à l'ordre 9. Il vérifie les vingt valeurs de la page 1 par somme directe
 et teste les formules jusqu'à $n=80$. La commande \texttt{python3 ranks.py 100}
 calcule les cent premières fins par clés entières. Lean certifie le critère de tri.
-Le programme Python est testé séparément.
+Le contrôle Python énumère aussi les $L!$ fins pour $4\le L\le8$ et vérifie chaque $N_L$.
 
 \rub{Sources et portée}
 {\small

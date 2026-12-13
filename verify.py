@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from xml.etree import ElementTree as ET
 
-from ranks import bounds, leading, weights_at
+from ranks import blocks, bounds, capacity, leading, weights_at
 
 ROOT = Path(__file__).resolve().parent
 P = ("...###.###...########", ".###.###...########..", "###....######...####.")
@@ -176,16 +176,37 @@ def check_ten():
     print("A403328 | ten witnesses and exact 3-4 and 9-10 gaps n=9..80")
 
 
+def check_capacity():
+    # Compute the leading weights by convolution, without the closed form.
+    # Enumerate all words, with no pruning and neither early exit.
+    for length, expected in [(4, 9), (5, 30), (6, 104), (7, 412), (8, 1870)]:
+        h = blocks([1]*length)
+        boundary = h[length]-h[length-1]
+        base = tuple(range(1, length+1))
+        count = sum(sum((x-y)*w for x, y, w in zip(base, row, h))+2 <= boundary
+                    for row in permutations(base))
+        assert count == capacity(length) == expected
+        assert bounds(count)[1] == length
+        assert bounds(count+1)[1] == length+1
+        print(f"A403328 | L={length} certified count={count} among {factorial(length)}")
+
+
 def check_stable_keys():
+    check_capacity()
     # The corresponding Lean lemma key_examples reads each row from the right.
     examples = {
-        10: (18523685661181275161281, (6, 4, 5, 3, 2, 1)),
-        100: (43627844352452407191493192254975358266475, (8, 7, 5, 4, 6, 1, 2, 3)),
-        1000: (4568377575774395735221848271201145850065308357919830089571576059,
-               (10, 9, 8, 5, 7, 2, 6, 3, 4, 1)),
+        10: (113448982061953, (4, 5, 3, 2, 1)),
+        100: (2749567391938147945443, (5, 4, 6, 1, 2, 3)),
+        1000: (1255735964044466225747652921397421602911, (8, 5, 7, 2, 6, 3, 4, 1)),
     }
-    for r, params in [(10, (4, 6, 16321, 802816)), (100, (5, 8, 344345, 21233664)),
-                      (1000, (7, 10, 6329953, 507510784))]:
+    # Keep the previous d and key as independent regression vectors.
+    previous = {
+        10: (6, 18523685661181275161281),
+        100: (8, 43627844352452407191493192254975358266475),
+        1000: (10, 4568377575774395735221848271201145850065308357919830089571576059),
+    }
+    for r, params in [(10, (4, 5, 1633, 16321)), (100, (5, 6, 8161, 344345)),
+                      (1000, (7, 8, 172173, 6329953))]:
         assert bounds(r) == params
         _, length, d, old = params
         ranked = list(leading(r))
@@ -198,8 +219,11 @@ def check_stable_keys():
             return sum((x-y)*w for x, y, w in zip(base, row, weights))
         assert all(score == key(row) and sorted(row, reverse=True) == list(base)
                    for score, row in ranked)
-        if length <= 8:
-            assert ranked == sorted((key(row), row) for row in permutations(base))[:r]
+        assert ranked == sorted((key(row), row) for row in permutations(base))[:r]
+        old_length, old_key = previous[r]
+        old_weights = weights_at(old_length, old)[-length:]
+        assert old_key == sum((x-y)*w for x, y, w in zip(base, ranked[-1][1], old_weights))
+        assert 2*(d-1) <= old-1
         # Check the heap result against the true leading-block recurrence
         # on smaller, concrete matrices without relying on the heap update.
         n = 2*length+1

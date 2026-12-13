@@ -47,10 +47,14 @@ theorem endsShape (n : ℕ) (i : Fin 10) : Shape 5 (ends n i) := by
 private def score8 (f : Seq) := perm (W 9 (put 8 5 f)) 8
 
 private abbrev passes (f : Seq) : Prop :=
-  noRepeat f → score8 f < score8 (ends 8 9) ∨ ∃ i : Fin 10, ∀ j : Fin 5, f j = ends 8 i j
+  score8 f < score8 (ends 8 9) ∨ ∃ i : Fin 10, ∀ j : Fin 5, f j = ends 8 i j
 
-set_option maxHeartbeats 3000000 in
-private theorem small8 : ∀ a b c d e : Fin 5,
+/-- Prune a repeated digit before introducing the next digit. Only the
+5·4·3·2·1 valid suffixes reach the permanent calculation. -/
+private theorem small8 : ∀ a b : Fin 5, a ≠ b →
+    ∀ c : Fin 5, a ≠ c ∧ b ≠ c →
+    ∀ d : Fin 5, a ≠ d ∧ b ≠ d ∧ c ≠ d →
+    ∀ e : Fin 5, a ≠ e ∧ b ≠ e ∧ c ≠ e ∧ d ≠ e →
     passes (five (a.val+1) (b.val+1) (c.val+1) (d.val+1) (e.val+1)) := by
   decide +kernel
 
@@ -66,16 +70,18 @@ private theorem suffix8 {a : Seq} (v : Valid 8 9 a) (pre : ∀ i < 3, a i = best
     ∃ i : Fin 10, ht 8 9 a = entry 8 5 (ends 8 i) := by
   let f : Seq := fun j => a (7-j)
   have ok : Shape 5 f := suffixShape (by decide : 5 ≤ 8) v pre
-  let g : Fin 5 → Fin 5 := fun j => ⟨f j - 1, by have := ok.1 _ j.isLt; omega⟩
+  obtain ⟨g, hg⟩ := asWord ok
+  have digit (j : Fin 5) : f j = (g j).val + 1 := by
+    simpa only [word, dif_pos j.isLt] using hg j j.isLt
   let x := five ((g 0).val+1) ((g 1).val+1) ((g 2).val+1) ((g 3).val+1) ((g 4).val+1)
   have eq (j : ℕ) (hj : j < 5) : f j = x j := by
-    have := (Nat.sub_add_cancel (ok.1 j hj).1).symm
+    have := digit ⟨j,hj⟩
     interval_cases j <;> exact this
-  have nd : noRepeat x := by
-    intro i j e
-    rw [← eq _ i.isLt, ← eq _ j.isLt] at e
-    exact Fin.ext (ok.2 _ i.isLt _ j.isLt e)
-  rcases small8 (g 0) (g 1) (g 2) (g 3) (g 4) nd with lt | ⟨i, row⟩
+  have cert : passes x := by
+    refine small8 (g 0) (g 1) ?_ (g 2) ?_ (g 3) ?_ (g 4) ?_
+    all_goals repeat' apply And.intro
+    all_goals exact g.injective.ne (by decide)
+  rcases cert with lt | ⟨i, row⟩
   · have same : ht 8 9 a = entry 8 5 x := entryCongr pre eq
     unfold entry at same
     have e := congrArg Matrix.permanent same

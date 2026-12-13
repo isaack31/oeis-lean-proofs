@@ -5,6 +5,8 @@ mathematical reduction. This independent Python enumerator uses a min-heap.
 Run python3 ranks.py 100 --limit 10 to print just the first ten rows.
 """
 import argparse
+from functools import lru_cache
+from math import factorial
 from heapq import heappop, heappush
 
 
@@ -16,22 +18,60 @@ def blocks(weights):
     return [sum(q[i]*q[j-i] for i in range(j+1)) for j in range(len(q))]
 
 
+def capacity(length):
+    """Count permutations whose leading loss beats the outside swap by >= 2.
+
+    Python uses both extremal rearrangements as early exits. The Lean proof
+    uses a looser upper bound, so the two implementations prune differently.
+    """
+    if length < 4:
+        raise ValueError("the width test is for lengths at least four")
+    weights = [1, 2] + [(j+3)*2**(j-2) for j in range(2, length)]
+    digits = tuple(range(1, length+1))
+    edge = (length+4)*2**(length-3)
+
+    def points(row):
+        return sum(x*w for x, w in zip(row, weights))
+
+    @lru_cache(maxsize=None)
+    def visit(available, need):
+        # The available digits stay sorted. Match the largest to the
+        # largest weight for the maximum and to the smallest for the minimum.
+        if need > points(available):
+            return 0
+        if need <= 0 or need <= points(reversed(available)):
+            return factorial(len(available))
+        w = weights[len(available)-1]
+        return sum(visit(available[:i]+available[i+1:], need-x*w)
+                   for i, x in enumerate(available))
+
+    return visit(digits, points(digits)+2-edge)
+
+
+def previous_cutoff(length):
+    """Earlier sufficient bound on d at a given width (commit 0f7ef2f)."""
+    major = blocks(range(2, length+2))
+    budget = (length-1)*sum(major[:length])
+    return max(2*length+10, 2*budget+1, budget+major[length]+major[length-1]+1)
+
+
 def bounds(r):
-    """Return m, L, certified lower bound on d=n+1, previous draft bound."""
+    """Return m, L, certified lower bound on d=n+1, preceding bound on d."""
     if r < 1:
         raise ValueError("the number of ranks must be positive")
     m, count = 2, 2
     while count < r:
         m += 1
         count *= m
-    old = m + (2*m-1).bit_length()
+    old = max(m, 4)
+    while (old+4)*2**(old-3) <= (m-1)*(m+1)*2**(m-2):
+        old += 1
+    # Shorter lengths have fewer than r permutations. At old the
+    # factorial family alone is sufficient by capacity_width.
     length = max(m, 4)
-    while (length+4)*2**(length-3) <= (m-1)*(m+1)*2**(m-2):
+    while length < old and capacity(length) < r:
         length += 1
-    major = blocks(range(2, length+2))
-    budget = (length-1)*sum(major[:length])
-    cutoff = max(2*length+10, 2*budget+1, budget+major[length]+major[length-1]+1)
-    return m, length, cutoff, old**2 * 4**old
+    return m, length, (previous_cutoff(length)+1)//2, previous_cutoff(old)
 
 
 def weights_at(length, d):

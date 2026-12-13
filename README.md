@@ -65,15 +65,17 @@ The [six-page note in French](article/stability.pdf) extends the [archived Zenod
 
 At order 8 only the last two places switch. Thus [HT.sharpTen](Conjectures/Ten.lean) gives the **exact stabilization threshold of 9**. The gap between ranks 9 and 10 is 409,698 at order 8 and 25,450,000 at order 9. The [prefix lemma](Conjectures/Barrier.lean) reduces the comparison from order 9 onward to 24 permutations and one adjacent transposition.
 
-For every fixed $r$, [HT.Stable.fixedRanks](Conjectures/Stability.lean) produces one ordered list of $r$ suffixes of length $L$ giving the unique witnesses of the first $r$ ranks for **all** $n+1\ge D(L)$. The [loss polynomials](Conjectures/RankPoly.lean) give integer keys that need sorting only once. [HT.Stable.improves](Conjectures/Stability.lean) proves that the [new sufficient threshold](Conjectures/Cutoff.lean) strictly improves the initial draft bound for every $r$. These general bounds on $n$ may be further reduced in particular cases.
+For every fixed $r$, [HT.Stable.fixedRanks](Conjectures/Stability.lean) produces one ordered list of $r$ suffixes of length $L$ giving the unique witnesses of the first $r$ ranks for **all** $n+1\ge D(L)$. The [loss polynomials](Conjectures/RankPoly.lean) give integer keys that need sorting only once.
 
-| Ranks $r$ | Length $L$ | Initial bound on $n$ | New bound on $n$ |
-|---:|---:|---:|---:|
-| 10 | 6 | 802,815 | 16,320 |
-| 100 | 8 | 21,233,663 | 344,344 |
-| 1,000 | 10 | 507,510,783 | 6,329,952 |
+Two changes reduce the bound. [Subtracting the loss polynomials before bounding them](Conjectures/Cutoff.lean) halves the bound on $n$ at each fixed length, rounding down. [HT.Stable.capacity_eq](Conjectures/Capacity.lean) then counts suffixes whose constant loss term beats that of the best outer swap by at least two units. A shorter length suffices whenever that count reaches $r$. For every $r$, [HT.Stable.halves](Conjectures/Stability.lean) proves that the new sufficient order is at most half the [preceding one](https://github.com/isaack31/oeis-lean-proofs/blob/0f7ef2f8f98317ab5e91f9f65a95ff647ac75048/article/stability.pdf).
 
-[HT.Stable.fixedRanksTen](Conjectures/StableTen.lean) connects the two results. For every $r\ge10$ the first ten suffixes in the general theorem are exactly those in the table, extended on the left by the necessary descending entries. For example, for the first 100 ranks the length is eight, and each of the first ten suffixes starts with $8,7,6$ followed by its five entries from the table.
+| Ranks $r$ | Length before → after | Suffixes with the required margin | Previous bound on $n$ | New bound on $n$ |
+|---:|---:|---:|---:|---:|
+| 10 | 6 → 5 | 30 | 16,320 | 1,632 |
+| 100 | 8 → 6 | 104 | 344,344 | 8,160 |
+| 1,000 | 10 → 8 | 1,870 | 6,329,952 | 172,172 |
+
+These bounds are sufficient. For ten ranks the direct comparison gives the sharp threshold of 9. [HT.Stable.fixedRanksTen](Conjectures/StableTen.lean) identifies the first ten suffixes in the general theorem for each $r\ge10$. For example, the first 100 ranks require only six entries. Each of the first ten suffixes starts with 6 followed by its five entries from the table.
 
 Run `python3 ranks.py 100 --limit 10` to display the first ten suffixes of the 100-rank calculation. Omit `--limit 10` for the full list. The [Python program](ranks.py) uses a priority queue of adjacent swaps. Lean certifies the sorting criterion and the exact ten-rank result. The Python implementation is tested separately.
 
@@ -86,9 +88,11 @@ lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Pe
 ./verify.sh
 ```
 
-The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 57 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
+The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 68 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
 
-[verify.py](verify.py) checks the original drawing against the Lean coordinates and enumerates every assignment for the top two scores at orders 2 through 7 directly and for the top ten at order 8 by recurrence. At order 9 it enumerates all rows for subdiagonal 10 since the proof excludes smaller subdiagonals. It checks the 32 comparison rows, the top ten scores at both orders by direct summation and the third-to-fourth and ninth-to-tenth gaps through order 80. It also compares the integer-key search against exhaustive sorting at lengths 6 and 8. [verify_extensions.py](verify_extensions.py) checks 18 small pairs, 2,184 distinct free shapes, two polynomial identities and the numerical gap certificates. Both scripts use only the Python standard library. The proofs of the universal statements are in Lean.
+[verify.py](verify.py) checks the original drawing against the Lean coordinates and enumerates every assignment for the top two scores at orders 2 through 7 directly and for the top ten at order 8 by recurrence. At order 9 it enumerates all rows for subdiagonal 10 since the proof excludes smaller subdiagonals. It checks the 32 comparison rows, the top ten scores at both orders by direct summation and the third-to-fourth and ninth-to-tenth gaps through order 80. Exhaustive enumeration checks the counts for lengths 4 through 8 and the integer-key order at lengths 5, 6 and 8. [verify_extensions.py](verify_extensions.py) checks 18 small pairs, 2,184 distinct free shapes, two polynomial identities and the numerical gap certificates. Both scripts use only the Python standard library. The proofs of the universal statements are in Lean.
+
+After compilation, run `lake env python3 benchmark_ten.py` in a checkout containing commit `0f7ef2f` to compare the six proofs for [order 8](Conjectures/TenSmall.lean) with that baseline. The [benchmark](benchmark_ten.py) starts two fresh single-threaded Lean processes using the same imports. Rejecting repeated digits early reduced the total measured by `#count_heartbeats` from 50,710 to 9,343. This measures Lean's work on those six declarations only. It does not measure total project build time.
 
 ## Build the paper
 

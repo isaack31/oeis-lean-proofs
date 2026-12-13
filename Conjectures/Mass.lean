@@ -82,23 +82,38 @@ theorem eval_bound (p : Polynomial ℤ) (d k : ℕ) (hd : 1 ≤ d) (hk : p.natDe
     partial_eval (p := p) d k 0 hd (Finset.Subset.refl _)
       (fun i hi => (le_natDegree_of_mem_supp i hi).trans hk)
 
-theorem eval_sign {p : Polynomial ℤ} {d : ℕ} (hp : p ≠ 0) (hd : mass p < d) :
-    (0 < p.eval (d:ℤ) ↔ 0 < p.leadingCoeff) ∧ p.eval (d:ℤ) ≠ 0 := by
+/-- The leading term need not be a unit. A guaranteed margin c lets
+us divide the required bound on d by c. -/
+theorem eval_tail {p : Polynomial ℤ} {d c : ℕ} (hp : p ≠ 0) (hd : mass p < c*d) :
+    (p.eval (d:ℤ) - p.leadingCoeff * (↑(d^p.natDegree) : ℤ)).natAbs < c*d^p.natDegree := by
   let s := p.support.erase p.natDegree
-  let low := ∑ i ∈ s, p.coeff i * (d : ℤ)^i
-  have pos : 0 < d := by omega
-  have b : low.natAbs * d ≤ mass p * d^p.natDegree := by
-    simpa only [pow_one] using partial_eval (p := p) d p.natDegree 1 pos
-      (erase_subset p.natDegree p.support) (fun i hi =>
-        (le_natDegree_of_mem_supp i (mem_erase.mp hi).2).lt_of_ne (mem_erase.mp hi).1)
-  have small : low.natAbs < d^p.natDegree := by
-    rw [mul_comm] at b
-    exact Nat.lt_of_mul_lt_mul_left (b.trans_lt (Nat.mul_lt_mul_of_pos_right hd (Nat.pow_pos pos)))
-  have eq : p.eval (d:ℤ) = low + p.leadingCoeff * (↑(d^p.natDegree) : ℤ) := by
-    rw [eval_eq_sum, sum_def, Int.natCast_pow]
+  have pos : 0 < d := by by_contra! h; rw [show d = 0 by omega, mul_zero] at hd; omega
+  have eq : p.eval (d:ℤ) - p.leadingCoeff * (↑(d^p.natDegree) : ℤ) =
+      ∑ i ∈ s, p.coeff i * (d : ℤ)^i := by
+    rw [sub_eq_iff_eq_add, eval_eq_sum, sum_def, Int.natCast_pow]
     exact (sum_erase_add p.support (fun i => p.coeff i * (d:ℤ)^i)
       (natDegree_mem_support_of_nonzero hp)).symm
   rw [eq]
+  have b := partial_eval (p := p) d p.natDegree 1 pos
+    (erase_subset p.natDegree p.support) (fun i hi =>
+      (le_natDegree_of_mem_supp i (mem_erase.mp hi).2).lt_of_ne (mem_erase.mp hi).1)
+  have e := b.trans_lt (Nat.mul_lt_mul_of_pos_right hd (Nat.pow_pos pos))
+  rw [pow_one, mul_right_comm c] at e
+  exact Nat.lt_of_mul_lt_mul_right e
+
+theorem eval_pos_of_margin {p : Polynomial ℤ} {d c : ℕ} (hp : p ≠ 0)
+    (margin : (c:ℤ) ≤ p.leadingCoeff) (hd : mass p < c*d) :
+    0 < p.eval (d:ℤ) := by
+  have h := eval_tail hp hd
+  have t := mul_le_mul_of_nonneg_right margin
+    (show (0:ℤ) ≤ ↑(d^p.natDegree) by omega)
+  rw [← Nat.cast_mul] at t
+  omega
+
+theorem eval_sign {p : Polynomial ℤ} {d : ℕ} (hp : p ≠ 0) (hd : mass p < d) :
+    (0 < p.eval (d:ℤ) ↔ 0 < p.leadingCoeff) ∧ p.eval (d:ℤ) ≠ 0 := by
+  have small := eval_tail (c := 1) hp (by simpa only [one_mul] using hd)
+  rw [one_mul] at small
   rcases (leadingCoeff_ne_zero.mpr hp).lt_or_gt with neg | pos'
   · have t := mul_le_mul_of_nonneg_right (show p.leadingCoeff ≤ -1 by omega)
       (show (0 : ℤ) ≤ ↑(d^p.natDegree) by omega)

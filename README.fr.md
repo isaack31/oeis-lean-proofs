@@ -43,15 +43,17 @@ Le [complément en français, 6 pages](article/stability.pdf) prolonge la [V3 ar
 
 À l'ordre 8, seules les deux dernières places s'inversent. [HT.sharpTen](Conjectures/Ten.lean) établit donc le **seuil exact de 9**. L'écart entre les rangs 9 et 10 passe de 409 698 à 25 450 000 entre ces deux ordres. Le [lemme de préfixe](Conjectures/Barrier.lean) ramène la comparaison à 24 permutations et un échange adjacent dès l'ordre 9.
 
-Pour chaque $r$ fixé, [HT.Stable.fixedRanks](Conjectures/Stability.lean) fournit une liste de $r$ fins de longueur $L$ qui donne le classement strict et exhaustif des $r$ premières matrices pour **tout** $n+1\ge D(L)$. Les [polynômes de perte](Conjectures/RankPoly.lean) permettent de trier ces fins une seule fois par clés entières. [HT.Stable.improves](Conjectures/Stability.lean) prouve que le [nouveau seuil suffisant](Conjectures/Cutoff.lean) est strictement plus petit que celui de la première note de travail pour tout $r$. Les bornes générales ci-dessous portent sur $n$ et peuvent encore être abaissées pour des rangs particuliers.
+Pour chaque $r$ fixé, [HT.Stable.fixedRanks](Conjectures/Stability.lean) donne une liste ordonnée de $r$ fins de longueur $L$ qui reste valable pour **tout** $n+1\ge D(L)$. Les [polynômes de perte](Conjectures/RankPoly.lean) permettent de trier ces fins une seule fois par clés entières.
 
-| Rangs $r$ | Longueur $L$ | Borne initiale sur $n$ | Nouvelle borne sur $n$ |
-|---:|---:|---:|---:|
-| 10 | 6 | 802 815 | 16 320 |
-| 100 | 8 | 21 233 663 | 344 344 |
-| 1 000 | 10 | 507 510 783 | 6 329 952 |
+Deux améliorations réduisent la borne. En [soustrayant les pertes avant de les majorer](Conjectures/Cutoff.lean), on divise par deux la borne sur $n$ à longueur fixée, avec arrondi inférieur. Puis [HT.Stable.capacity_eq](Conjectures/Capacity.lean) compte les fins pour lesquelles le terme constant de la perte est inférieur d'au moins deux unités à celui du meilleur échange extérieur. On peut raccourcir les fins dès que ce nombre atteint $r$. [HT.Stable.halves](Conjectures/Stability.lean) garantit pour tout $r$ que la nouvelle borne sur $n$ est au plus la moitié de la [précédente](https://github.com/isaack31/oeis-lean-proofs/blob/0f7ef2f8f98317ab5e91f9f65a95ff647ac75048/article/stability.pdf).
 
-[HT.Stable.fixedRanksTen](Conjectures/StableTen.lean) relie les deux résultats. Pour tout $r\ge10$, les dix premières fins du théorème général sont celles du tableau, précédées des entrées décroissantes nécessaires. Pour les cent premiers rangs, le calcul utilise huit entrées. Chacune des dix premières fins commence donc par $8,7,6$ et se termine par les cinq chiffres du tableau.
+| Rangs $r$ | Longueur avant → après | Fins avec la marge requise | Ancienne borne sur $n$ | Nouvelle borne sur $n$ |
+|---:|---:|---:|---:|---:|
+| 10 | 6 → 5 | 30 | 16 320 | 1 632 |
+| 100 | 8 → 6 | 104 | 344 344 | 8 160 |
+| 1 000 | 10 → 8 | 1 870 | 6 329 952 | 172 172 |
+
+Ces bornes sont suffisantes. Pour dix rangs, la comparaison directe donne déjà le seuil optimal de 9. [HT.Stable.fixedRanksTen](Conjectures/StableTen.lean) identifie les dix premières fins du théorème général pour chaque $r\ge10$. Par exemple, pour les cent premiers rangs, six entrées suffisent. Les dix premières fins commencent par 6 et se terminent par les cinq chiffres du tableau.
 
 La commande `python3 ranks.py 100 --limit 10` affiche les dix premières fins du calcul pour cent rangs. Omettre `--limit 10` pour les obtenir toutes. Le [programme Python](ranks.py) parcourt les permutations par échanges adjacents avec une file de priorité. Lean certifie le critère de tri et le classement des dix premières matrices. Le code Python est testé séparément.
 
@@ -68,9 +70,11 @@ lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Pe
 ./verify.sh
 ```
 
-Le script exécute `lake build`, puis [Audit.lean](Audit.lean) contrôle les dépendances axiomatiques de 57 théorèmes et certificats. Seuls les axiomes usuels `propext`, `Quot.sound` et `Classical.choice` sont autorisés. Les calculs finis des preuves utilisent `decide +kernel`. Les fichiers `lean-toolchain` et `lake-manifest.json` fixent les versions utilisées.
+Le script exécute `lake build`, puis [Audit.lean](Audit.lean) contrôle les dépendances axiomatiques de 68 théorèmes et certificats. Seuls les axiomes usuels `propext`, `Quot.sound` et `Classical.choice` sont autorisés. Les calculs finis des preuves utilisent `decide +kernel`. Les fichiers `lean-toolchain` et `lake-manifest.json` fixent les versions utilisées.
 
-Les contrôles indépendants de [verify.py](verify.py) nécessitent uniquement la bibliothèque standard de Python. Ils comparent le dessin aux listes Lean, calculent les recouvrements par intersections et testent les huit symétries du carré. Ils énumèrent toutes les affectations par calcul direct pour les tailles 2 à 7, puis par récurrence à la taille 8. Ils vérifient aussi les 32 lignes de comparaison, les dix premières valeurs par somme directe aux tailles 8 et 9, et les écarts entre les rangs 3 et 4 puis 9 et 10 jusqu’à la taille 80. À la taille 9, l’énumération porte sur les lignes de sous-diagonale 10, les autres sous-diagonales étant exclues par la preuve. Le tri des clés pour les longueurs 6 et 8 est comparé à une énumération exhaustive. [verify_extensions.py](verify_extensions.py) contrôle les 18 petites paires, 2 184 formes libres, les identités polynomiales et les certificats numériques de l’écart. Le premier passage de Lean peut prendre plusieurs minutes à cause des calculs de différences vérifiés par le noyau.
+Les contrôles indépendants de [verify.py](verify.py) nécessitent uniquement la bibliothèque standard de Python. Ils comparent le dessin aux listes Lean, calculent les recouvrements par intersections et testent les huit symétries du carré. Ils énumèrent toutes les affectations par calcul direct pour les tailles 2 à 7, puis par récurrence à la taille 8. Ils vérifient aussi les 32 lignes de comparaison, les dix premières valeurs par somme directe aux tailles 8 et 9, et les écarts entre les rangs 3 et 4 puis 9 et 10 jusqu’à la taille 80. À la taille 9, l’énumération porte sur les lignes de sous-diagonale 10, les autres sous-diagonales étant exclues par la preuve. L'énumération exhaustive contrôle les effectifs pour les longueurs 4 à 8 et vérifie aussi le tri des clés pour les longueurs 5, 6 et 8. [verify_extensions.py](verify_extensions.py) contrôle les 18 petites paires, 2 184 formes libres, les identités polynomiales et les certificats numériques de l’écart. Le premier passage de Lean peut prendre plusieurs minutes à cause des calculs de différences vérifiés par le noyau.
+
+Après compilation, `lake env python3 benchmark_ten.py` compare les six preuves de [l'ordre 8](Conjectures/TenSmall.lean) à celles du commit `0f7ef2f`, qui doit être présent dans le dépôt local. Le [script](benchmark_ten.py) lance deux processus Lean distincts avec les mêmes imports et un seul fil d'exécution. En rejetant les répétitions dès qu'elles apparaissent, le total mesuré par `#count_heartbeats` passe de 50 710 à 9 343. Cette mesure porte sur le travail de Lean pour ces six preuves. Elle ne permet pas de déduire le temps de compilation du projet entier.
 
 ### Recompiler l’article
 

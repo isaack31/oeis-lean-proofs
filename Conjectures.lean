@@ -22,6 +22,9 @@ import Conjectures.StableTen
 #check HT.threeHighest
 #check HT.prefixBarrier
 #check HT.Stable.fixedRanks
+#check HT.Stable.capacity_eq
+#check HT.Stable.capacity_examples
+#check HT.Stable.halves
 #check HT.Stable.improves
 #check HT.Stable.cutoff_examples
 #check HT.tenHighest
