@@ -101,6 +101,16 @@ def candidates(n):
     return (n+1, *range(n, 0, -1)), (n, n+1, *range(n-1, 0, -1))
 
 
+def second_order(n):
+    a, b = candidates(n)
+    if n == 3:
+        return (2, 4, 3, 1)
+    if n == 7:
+        return b
+    base = a if n >= 8 else b
+    return (*base[:-2], 1, 2)
+
+
 def check_permanents():
     for n in range(2, 8):
         terms = list(nonzero_terms(n))
@@ -111,16 +121,34 @@ def check_permanents():
         for order in permutations(range(1, n+2)):
             scores[direct(order)] += 1
         winner = max(scores)
+        second = max(p for p in scores if p < winner)
+        assert scores[second] == (4 if n == 2 else 1)
+        if n == 2:
+            assert second == 7
+        else:
+            assert direct(second_order(n)) == second
         assert scores[winner] == (2 if n == 2 else 1)
         assert (direct(a), direct(b)) == (by_recurrence(a), by_recurrence(b))
         assert winner == max(direct(a), direct(b))
         assert (direct(a) == winner) == (n == 7)
         assert (direct(b) == winner) == (n <= 6)
         print(f"n={n} | {factorial(n+1):>5} assignments | "
-              f"A={direct(a)} B={direct(b)} max={winner} winners={scores[winner]}")
+              f"A={direct(a)} B={direct(b)} max={winner} second={second} multiplicity={scores[second]}")
+    # Check the transition at 8 against all 9! assignments by recurrence.
+    n = 8
+    top = candidates(n)[0], second_order(n)
+    first, second = map(by_recurrence, top)
+    assert (first, second) == (1911086344, 1907366257)
+    for order in permutations(range(1, n+2)):
+        if order not in top:
+            assert by_recurrence(order) < second
+    print(f"n=8 | {factorial(9)} assignments | max={first} second={second} multiplicity=1")
     for n in range(7, 20):
         a, b = candidates(n)
         assert by_recurrence(a) > by_recurrence(b)
+        if n >= 8:
+            gap = by_recurrence(a) - by_recurrence(second_order(n))
+            assert gap == (n-1)*(n+1)**(n-2)
     print("A403328 | exact comparison of the two candidates for n=7..19 passed")
 
 

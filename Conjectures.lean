@@ -1,5 +1,5 @@
 import Conjectures.FreeBound
-import Conjectures.Margin
+import Conjectures.SecondSmall
 
 #check HT.maximumPermanent
 #check Polyomino.refutation
@@ -10,3 +10,8 @@ import Conjectures.Margin
 #check HT.existsUniqueOptimal
 #check HT.sharpGap
 #check HT.sharpGapEquality
+#check HT.secondPermanent
+#check HT.swapLoss
+#check HT.secondTwo
+#check HT.twoHighest
+#check HT.secondTwoCases

@@ -37,22 +37,32 @@ in the permanent. Equality holds for exactly one matrix of order 8. This bound d
 
 [Malcolm McBratney](https://doi.org/10.5281/zenodo.25092096) proved the maximum formula and tabulated the order-8 gap before [version 1](https://doi.org/10.5281/zenodo.25106912) of this work. Version 2 classifies the equality cases and gives the optimal uniform bound under the stated subdiagonal constraint.
 
+## What is the second largest distinct permanent?
+
+The [supplement of 13 December 2026](article/second.pdf) treats all admissible permutations. For $n\ge8$, keep $b=n+1$ and exchange the last two entries of the maximizing row. This is the unique second matrix, and its permanent is
+
+$$
+\mathrm{A403328}(n)-(n-1)(n+1)^{n-2}.
+$$
+
+At order 7 the second matrix instead exchanges the main diagonal and the subdiagonal. At order 2 four matrices share the second value. The [fixed-subdiagonal proof](Conjectures/Second.lean) and [full classification](Conjectures/SecondSmall.lean) cover every order from 2 onwards. This supplement is separate from the archived Zenodo v2. See the [scope of the literature check](notes/en/second-sources.md).
+
 ## Reproduce the checks
 
 Install [Elan](https://lean-lang.org/install/) and Python 3.10 or later. Run the following commands at the repository root. The first run downloads the pinned Mathlib dependencies.
 
 ```sh
-lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Perm.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.BigOperators.NatAntidiagonal Mathlib.Algebra.BigOperators.Intervals Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Tactic.NormNum Mathlib.Tactic.IntervalCases Mathlib.Data.Fintype.Prod Mathlib.Data.Nat.Prime.Infinite
+lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Perm.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.BigOperators.NatAntidiagonal Mathlib.Algebra.BigOperators.Intervals Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Tactic.NormNum Mathlib.Tactic.IntervalCases Mathlib.Data.Fintype.Prod Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.List.Permutation Mathlib.Data.List.FinRange
 ./verify.sh
 ```
 
-The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 23 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
+The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 29 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
 
-[verify.py](verify.py) checks the original drawing against the Lean coordinates and enumerates all assignments at orders 2 through 7. [verify_extensions.py](verify_extensions.py) checks 18 small pairs, 2,184 distinct free shapes, two polynomial identities and the numerical gap certificates. Both scripts use only the Python standard library. The proofs of the universal statements are in Lean.
+[verify.py](verify.py) checks the original drawing against the Lean coordinates and checks the top two distinct scores by enumerating every assignment at orders 2 through 7 directly and at order 8 by recurrence. [verify_extensions.py](verify_extensions.py) checks 18 small pairs, 2,184 distinct free shapes, two polynomial identities and the numerical gap certificates. Both scripts use only the Python standard library. The proofs of the universal statements are in Lean.
 
 ## Build the paper
 
-In [article](article), run `tectonic -X compile oeis-en.tex` for the English translation or `tectonic -X compile article.tex` for the French original. Both use the same vector figures. With ReportLab installed, `python3 draw.py` regenerates them from the certified coordinates.
+In [article](article), run `tectonic -X compile oeis-en.tex` for the English translation or `tectonic -X compile article.tex` for the French original. Both use the same vector figures. Run `tectonic -X compile second.tex` for the supplement. With ReportLab installed, `python3 draw.py` regenerates them from the certified coordinates.
 
 The [archived release](https://github.com/isaack31/oeis-lean-proofs/releases/tag/v2.0.0) preserves the French paper and the source archive deposited on Zenodo. The English translation was prepared on 12 December 2026.
 

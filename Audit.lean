@@ -13,7 +13,9 @@ run_cmd do
     ``HT.maximumPermanent, ``HT.finalistStrict, ``HT.uniqueMaximumPermanent,
     ``HT.sizeTwo, ``HT.twoOptima, ``HT.existsUniqueOptimal,
     ``HT.permanentGap, ``HT.permanentMargin, ``HT.largerGap, ``HT.largeGap,
-    ``HT.sharpGap, ``HT.gapAtEight, ``HT.sharpGapEquality] do
+    ``HT.sharpGap, ``HT.gapAtEight, ``HT.sharpGapEquality,
+    ``HT.topTwo, ``HT.swapLoss, ``HT.secondPermanent, ``HT.secondTwo,
+    ``HT.twoHighest, ``HT.secondTwoCases] do
     let used ← collectAxioms name
     let allowed := [``propext, ``Classical.choice, ``Quot.sound]
     for ax in used do

@@ -1,0 +1,189 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,geometry,xcolor,fancyhdr}
+\usepackage{hyperref}
+\geometry{top=28mm,bottom=26mm,left=29mm,right=29mm,headheight=15pt,headsep=13pt}
+\definecolor{accent}{HTML}{184F62}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={The second largest permanent in OEIS A403328},pdfauthor={Emile Bunel Horriere}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape E. Bunel Horriere}
+\fancyhead[R]{\footnotesize\itshape The second largest permanent in OEIS A403328}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\DeclareMathOperator{\per}{per}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries The second largest permanent in OEIS A403328\par}
+\vspace{10pt}
+{\large Emile Bunel Horriere\par}
+\vspace{4pt}
+{\small 13 December 2026\quad$\cdot$\quad Supplement to \href{https://doi.org/10.5281/zenodo.25107722}{version 2.0.0}}
+\end{center}
+\begin{abstract}
+We determine the second largest distinct permanent of an upper Hessenberg--Toeplitz
+matrix whose diagonals carry the integers $1,\ldots,n+1$ in some order.
+For $n\ge8$ the unique second matrix exchanges the last two entries of the
+maximizing first row. The loss is exactly $(n-1)(n+1)^{n-2}$. The key estimate
+separates this exchange from every earlier change of prefix. We also classify
+orders two through seven.
+\end{abstract}
+
+\section{The two highest values}
+Write $(b\,;\,a_0,\ldots,a_{n-1})$ for a permutation of $1,\ldots,n+1$, with $n\ge2$.
+The corresponding matrix $M$ has $M_{ij}=a_{j-i}$ for $j\ge i$, subdiagonal $b$
+and zeros below it. Let $F_n$ be the maximum of $\per M$ as in~\cite{oeis}
+and $S_n$ the largest value strictly below $F_n$. Set $d=n+1$ and write
+\[
+ A=(d\,;\,n,n-1,\ldots,1),\qquad B=(n\,;\,d,n-1,\ldots,1).
+\]
+For $n\ge3$ let $C$ be $A$ with the final $2,1$ replaced by $1,2$.
+
+\begin{thm}\label{main}
+For every $n\ge8$ the unique matrix attaining $S_n$ is $C$, and
+\[
+ \boxed{\quad S_n=F_n-(n-1)(n+1)^{n-2}.\quad}
+\]
+For $3\le n\le7$ the second matrix is also unique and is given below.
+For $n=2$ the four matrices with $a_0\in\{1,2\}$ all attain $S_2=7$.
+\end{thm}
+\begin{center}
+\begin{tabular}{@{}rlrr@{}}
+\toprule
+$n$ & Matrix attaining $S_n$ & $F_n$ & $S_n$\\
+\midrule
+3 & $(2\,;\,4,3,1)$ & 121 & 116\\
+4 & $(4\,;\,5,3,1,2)$ & 2\,053 & 1\,957\\
+5 & $(5\,;\,6,4,3,1,2)$ & 46\,981 & 46\,106\\
+6 & $(6\,;\,7,5,4,3,1,2)$ & 1\,347\,343 & 1\,336\,975\\
+7 & $B$ & 46\,313\,751 & 46\,306\,233\\
+8 & $C$ & 1\,911\,086\,344 & 1\,907\,366\,257\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+McBratney~\cite[Theorem 1]{mc} proved $F_n=\per A$ for $n\ge7$.
+His Table 2 compares $A$ with the best matrix under $b\le n$.
+The uniform bound in~\cite[Theorem 5]{v2} has the same restriction.
+The missing comparison is between $C$ and every other rearrangement at $b=d$.
+At order eight, changing $b$ costs at least $59\,547\,135$, whereas exchanging
+the last two entries costs only $3\,720\,087$.
+
+\newpage
+\section{A quantitative prefix comparison}
+Fix $n\ge3$ and $b=d$. Put $u_i=d^ia_i$, $v_i=d^i(n-i)$ for $0\le i<n$.
+Let $P_k,Q_k$ be the leading principal permanents of $M,A$, respectively,
+with $P_0=Q_0=1$. Choosing column $i$ in the first row forces $i$ subdiagonal
+entries. Hence, for $0\le k<n$,
+\[
+ P_{k+1}=\sum_{i=0}^k u_iP_{k-i},\qquad
+ Q_{k+1}=\sum_{i=0}^k v_iQ_{k-i}.
+\]
+Define $H_k=\sum_{j=0}^k P_jQ_{k-j}$. Expanding one factor at a time gives
+\begin{equation}\label{conv}
+ H_{k+1}=Q_{k+1}+\sum_{i=0}^k u_iH_{k-i}
+        =P_{k+1}+\sum_{i=0}^k v_iH_{k-i}.
+\end{equation}
+Set $w_i=d^iH_{n-1-i}$ and $E_k=\sum_{i=0}^{k-1}(n-i-a_i)$. Each $E_k$
+is a nonnegative integer since $n,n-1,\ldots,n-k+1$ are the $k$ largest
+available entries. As $E_n=0$, subtraction in~\eqref{conv} and summation by parts give
+\begin{equation}\label{prefix}
+ Q_n-P_n=\sum_{i=0}^{n-1}(n-i-a_i)w_i
+         =\sum_{k=1}^{n-1} E_k(w_{k-1}-w_k).
+\end{equation}
+
+\begin{lem}\label{drop}
+The weights are nonincreasing. For every $1\le k\le n-2$,
+\[
+ w_{k-1}-w_k>(n-1)d^{n-2}.
+\]
+\end{lem}
+\begin{proof}
+Put $D_j=H_{j+1}-dH_j$. We have $D_0=a_0-1\ge0$. Since $v_0=d-1$,
+subtracting the second expansion in~\eqref{conv} at successive indices yields
+\[
+ D_j=P_{j+1}-P_j+\sum_{i=0}^{j-1}(v_{i+1}-v_i)H_{j-1-i}
+ \qquad(1\le j\le n-2).
+\]
+Here $P_{j+1}-P_j\ge u_j\ge d^j$ by the terms at $0$ and $j$ in the recurrence.
+All coefficient differences are nonnegative since $d(n-i-1)\ge n-i$
+for $0\le i\le n-2$. Thus $D_j\ge0$ for $0\le j\le n-2$, whence $H_j\ge d^j$ up to $j=n-1$,
+starting from $H_0=1$. Keeping just $i=0$ in the sum gives
+\[
+ D_j\ge d^j+\big((n-2)d+1\big)d^{j-1}
+      =(n-1)d^j+d^{j-1}.
+\]
+Now $w_{k-1}-w_k=d^{k-1}D_{n-1-k}$. This proves both assertions.
+\end{proof}
+
+If any $E_k>0$ for $k\le n-2$, equation~\eqref{prefix} and Lemma~\ref{drop}
+give a loss strictly larger than $(n-1)d^{n-2}$. Otherwise the first $n-2$
+entries agree with $A$ by taking successive differences. Only $A$ and $C$
+remain. For $C$ we have $E_{n-1}=1$ and $a_0=n$, so that
+\begin{equation}\label{gap}
+ \per A-\per C=d^{n-2}D_0=(n-1)d^{n-2}.
+\end{equation}
+Thus $C$ is uniquely second at $b=d$ for every $n\ge3$.
+
+\newpage
+\section{Comparison across subdiagonals}
+\begin{proof}[Proof of Theorem~\ref{main}]
+For $n\ge8$ and any $M$ with $b\le n$, Theorem 5 of~\cite{v2} gives
+\[
+ \per A-\per M\ \ge\ \frac{59\,547\,135}{16\,777\,216}\,n^n\ >\ 3n^n.
+\]
+To compare this with~\eqref{gap}, observe that $(d-k)d^k\le d\,n^k$ for
+$0\le k\le n$. Indeed the induction step follows from
+$n(d-k)-d(d-k-1)=k\ge0$. At $k=n-2$ this gives
+\[
+ 3(n-1)d^{n-2}\le(n^2-1)n^{n-2}<n^n.
+\]
+Thus every change of subdiagonal costs strictly more than the exchange
+defining $C$, and the fixed-subdiagonal comparison proves uniqueness.
+
+For $n=7$ the loss in~\eqref{gap} is $196\,608$. The best matrix with
+$b\le7$ is $B$ and its loss is only $7\,518$~\cite[Table 2]{mc}.
+Uniqueness in this class follows from the strict comparison for $b<7$
+and the equality case at $b=7$ in the proof of Theorem 4 of~\cite{v2}.
+This gives the exceptional second matrix at order seven.
+
+For $3\le n\le6$ we exhaust the $(n+1)!$ permutations using the recurrence
+of Section 2 with $u_i=b^ia_i$. For each of these four orders, the displayed
+witness has the stated score $S_n<F_n$. Each assignment has score below
+$S_n$, equals the witness, or has score $F_n=\per B$. The finite checks
+are included in the proof files. Finally, at $n=2$ the permanent is
+$a_0^2+ba_1$, which is 11 for $a_0=3$ and 7 otherwise.
+\end{proof}
+
+\paragraph{Verification.}
+The \href{https://github.com/isaack31/oeis-lean-proofs}{companion repository}
+uses Lean and Mathlib 4.24.0. In \texttt{Second.lean},
+\texttt{HT.topTwo} and \texttt{HT.swapLoss} give the fixed-subdiagonal result.
+In \texttt{SecondSmall.lean}, \texttt{HT.twoHighest} and \texttt{HT.secondTwoCases}
+classify the top two matrices for $n\ge3$ and the four second-place assignments at $n=2$, respectively, using Mathlib's matrix permanent.
+The finite enumeration uses kernel reduction. Run \texttt{./verify.sh}
+for the build, axiom audit and independent Python checks.
+
+\paragraph{Disclosure.}
+OpenAI Codex assisted with the arguments, formalization, checks and writing.
+This supplement has not undergone independent human peer review.
+No priority claim is made.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{oeis} S. Spezia. \href{https://oeis.org/A403328}{A403328},
+\emph{The On-Line Encyclopedia of Integer Sequences}. Conjecture by F. Sik.
+\bibitem{mc} M. McBratney. \emph{A proof that OEIS A403328(n) = A403267(n)
+for all $n\ge7$}. Zenodo, v1.4, 12 December 2026. \doi{10.5281/zenodo.25110793}.
+\bibitem{v2} E. Bunel Horriere. \emph{Polyominos homométriques et permanents
+extrémaux de matrices de Hessenberg--Toeplitz}. Zenodo, v2.0.0, 11 December 2026.
+\doi{10.5281/zenodo.25107722}.
+\end{thebibliography}
+\endgroup
+\end{document}
