@@ -1,4 +1,5 @@
 import Conjectures.Margin
+import Mathlib.Data.List.FinRange
 
 /-! Second largest distinct permanent, with no restriction on the subdiagonal.
 We measure the cost of each deficient prefix against the optimum A. -/
@@ -82,7 +83,7 @@ cost of swapping the last two entries. -/
 private theorem hDrop {n : ℕ} {a : Seq} (v : Valid n (n+1) a)
     (k : ℕ) (hk : k+1 < n) :
     let h := H (W (n+1) a) (A n)
-    (n+1)*h (k+1) + (n-1)*(n+1)^(k+1) < h (k+2) := by
+    (n+1)*h (k+1) + ((n-1)*(n+1)^(k+1) + (n+1)^k) ≤ h (k+2) := by
   let u := W (n+1) a
   let h := H u (A n)
   have hp (j : ℕ) (hj : j < n) : (n+1)^j ≤ h j := by
@@ -100,22 +101,24 @@ private theorem hDrop {n : ℕ} {a : Seq} (v : Valid n (n+1) a)
     · exact Nat.le_mul_of_pos_right _ (v.bound _ hk).1
   have c := coeffGrow n k hk h
   have extra := Nat.mul_le_mul_left ((n-2)*(n+1)+1) (hp k (by omega))
-  have x : (n-1)*(n+1)^(k+1) < ((n-2)*(n+1)+1)*(n+1)^k + (n+1)^(k+1) := by
+  have x : (n-1)*(n+1)^(k+1) + (n+1)^k =
+      ((n-2)*(n+1)+1)*(n+1)^k + (n+1)^(k+1) := by
     rw [show n-1 = n-2+1 by omega, pow_succ]
-    nlinarith only [Nat.pow_pos (Nat.succ_pos n) (n := k)]
+    ring
   have first : h (k+1) = conv (A n) h k + perm u (k+1) := hstep' _ _ _
   have second : h (k+2) = conv (tail (A n)) h k + n*h (k+1) + perm u (k+2) := by
     have e := hstep' u (A n) (k+1)
     rw [step (A n), show A n 0 = n by simp [A, W, best]] at e
     exact e
-  change (n+1)*h (k+1) + _ < h (k+2)
+  change (n+1)*h (k+1) + _ ≤ h (k+2)
   rw [add_mul, one_mul]
   omega
 
-
-/-- No prefix of length at most n−2 can be deficient within this loss. -/
+/-- A deficient prefix before the final cut costs the loss of the swap
+plus at least (n+1)^(n−3). Keep the full extra term in hDrop. -/
 private theorem rigid {m : ℕ} {a : Seq} (v : Valid (m+2) (m+3) a)
-    (close : perm (A (m+2)) (m+2) ≤ perm (W (m+3) a) (m+2) + loss (m+2)) :
+    (close : perm (A (m+2)) (m+2) <
+      perm (W (m+3) a) (m+2) + (loss (m+2) + (m+3)^(m+2-3))) :
     ∀ i < m, a i = best (m+2) i := by
   let h := H (W (m+3) a) (A (m+2))
   let w : Seq := fun i => (m+3)^i * h (m+1-i)
@@ -126,23 +129,25 @@ private theorem rigid {m : ℕ} {a : Seq} (v : Valid (m+2) (m+3) a)
     cases k with
     | zero => simp
     | succ i =>
-      have drop : w (i+1) + (loss (m+2)+1) ≤ w i := by
+      have drop : w (i+1) + (loss (m+2) + (m+3)^(m+2-3)) ≤ w i := by
         have s := hDrop v (m-(i+1)) (by omega)
         dsimp only at s
         rw [show m-(i+1)+2 = m+1-i by omega, show m-(i+1)+1 = m+1-(i+1) by omega] at s
-        have t := Nat.mul_lt_mul_of_pos_left s (Nat.pow_pos (Nat.succ_pos (m+2)) (n := i))
-        rw [mul_add, ← mul_assoc, ← pow_succ, mul_left_comm ((m+3)^i) (m+2-1),
-          ← pow_add, show i+(m+1-(i+1)) = m+2-2 by omega] at t
-        exact (Nat.add_assoc _ _ _).symm.le.trans t
+        have t := Nat.mul_le_mul_left ((m+3)^i) s
+        rw [mul_add, mul_add ((m+3)^i), ← mul_assoc, ← pow_succ,
+          mul_left_comm ((m+3)^i) (m+2-1), ← pow_add, ← pow_add,
+          show i+(m+1-(i+1)) = m+2-2 by omega, show i+(m-(i+1)) = m+2-3 by omega] at t
+        exact t
       apply (bestPrefix v _ (by omega)).eq_of_not_lt
       intro deficient
       have t := majorLoss (bestPrefix v) dec (by omega) drop deficient
-      have comp : conv (W (m+3) a) h (m+1) + (loss (m+2)+1) ≤ conv (A (m+2)) h (m+1) := by
+      have comp : conv (W (m+3) a) h (m+1) + (loss (m+2) + (m+3)^(m+2-3)) ≤ conv (A (m+2)) h (m+1) := by
         simpa only [conv, A, W, w, show m+2+1 = m+3 by rfl, mul_assoc, mul_comm, mul_left_comm] using t
       unfold h at comp
       have := hstep (W (m+3) a) (A (m+2)) (m+1)
       have := hstep' (W (m+3) a) (A (m+2)) (m+1)
-      change perm (A (m+2)) (m+1+1) ≤ perm (W (m+3) a) (m+1+1) + loss (m+2) at close
+      change perm (A (m+2)) (m+1+1) <
+        perm (W (m+3) a) (m+1+1) + (loss (m+2) + (m+3)^(m+2-3)) at close
       omega
   intro i hi
   have t := eq (i+1) hi
@@ -211,7 +216,6 @@ theorem swapLoss (n : ℕ) (hn : 3 ≤ n) :
   have := hstep' u (A (m+2)) (m+1)
   omega
 
-
 /-- The subdiagonal constraint in the earlier sharp bound is essential. -/
 private theorem lossBound (n : ℕ) (hn : 3 ≤ n) : 3 * loss n < n^n := by
   have est (k : ℕ) (hk : k ≤ n) : (n+1-k)*(n+1)^k ≤ (n+1)*n^k := by
@@ -233,14 +237,23 @@ private theorem lossBound (n : ℕ) (hn : 3 ≤ n) : 3 * loss n < n^n := by
     rw [← mul_assoc, mul_comm _ (n^(n-2))]
     exact Nat.mul_lt_mul_of_pos_left f (Nat.pow_pos (by omega)))
 
-/-- Classification inside b = n+1, valid even before A is globally optimal. -/
-theorem topTwo (n : ℕ) (hn : 3 ≤ n) (a : Seq) (v : Valid n (n+1) a)
-    (close : (ht n (n+1) (swapped n)).permanent ≤ (ht n (n+1) a).permanent) :
+/-- Quantitative isolation inside the family b = n+1. -/
+private theorem isolated (n : ℕ) (hn : 3 ≤ n) (a : Seq) (v : Valid n (n+1) a)
+    (close : (ht n (n+1) (swapped n)).permanent < (ht n (n+1) a).permanent + (n+1)^(n-3)) :
     ht n (n+1) a = ht n (n+1) (best n) ∨ ht n (n+1) a = ht n (n+1) (swapped n) := by
-  have t := (swapLoss n hn).symm.le.trans (Nat.add_le_add_right close (loss n))
+  have t : (ht n (n+1) (best n)).permanent <
+      (ht n (n+1) a).permanent + (loss n + (n+1)^(n-3)) := by
+    rw [← swapLoss n hn]
+    omega
   rw [formula, formula] at t
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 2 ≤ n by omega)
   exact (lastTwo v (rigid v t)).imp ht_congr ht_congr
+
+/-- Classification inside b = n+1, valid even before A is globally optimal. -/
+theorem topTwo (n : ℕ) (hn : 3 ≤ n) (a : Seq) (v : Valid n (n+1) a)
+    (close : (ht n (n+1) (swapped n)).permanent ≤ (ht n (n+1) a).permanent) :
+    ht n (n+1) a = ht n (n+1) (best n) ∨ ht n (n+1) a = ht n (n+1) (swapped n) :=
+  isolated n hn a v (close.trans_lt (Nat.lt_add_of_pos_right (Nat.pow_pos (Nat.succ_pos n))))
 
 /-- A valid witness strictly below the maximum, and unique among all
 admissible matrices with score in the half-open interval [second, max). -/
@@ -251,20 +264,87 @@ def UniqueSecond (n b : ℕ) (a : Seq) : Prop :=
     (ht n c x).permanent < (ht n (winningSub n) (winningRow n)).permanent →
     (ht n b a).permanent ≤ (ht n c x).permanent → ht n c x = ht n b a
 
-theorem secondLarge (n : ℕ) (hn : 8 ≤ n) : UniqueSecond n (n+1) (swapped n) := by
-  unfold UniqueSecond winningSub winningRow
-  rw [if_pos (show 7 ≤ n by omega), if_pos (show 7 ≤ n by omega)]
+/-- The bounds and injectivity conditions in Valid are equivalent to the
+literal permutation in the problem. Entries past the first n never occur. -/
+theorem valid_iff_perm {n b : ℕ} {a : Seq} :
+    Valid n b a ↔ (b :: List.ofFn (fun i : Fin n => a i)).Perm (List.range' 1 (n+1)) := by
+  constructor
+  · intro v
+    have nd : (b :: List.ofFn (fun i : Fin n => a i)).Nodup := by
+      rw [List.nodup_cons, List.nodup_ofFn]
+      constructor
+      · simp only [List.mem_ofFn, not_exists]
+        exact fun i => v.away i i.isLt
+      · exact fun i j h => Fin.ext (v.inj _ i.isLt _ j.isLt h)
+    apply List.Subperm.perm_of_length_le (nd.subperm ?_)
+    · simp
+    intro x hx
+    have h : 1 ≤ x ∧ x ≤ n+1 := by
+      simp only [List.mem_cons, List.mem_ofFn] at hx
+      rcases hx with rfl | ⟨i, rfl⟩
+      · exact v.sub
+      · exact v.bound _ i.isLt
+    exact List.mem_range'.mpr ⟨x-1, by omega, by omega⟩
+  · intro hp
+    have nd := hp.nodup_iff.mpr (List.nodup_range' 1)
+    rw [List.nodup_cons, List.nodup_ofFn] at nd
+    have bounds (x : ℕ) (hx : x ∈ b :: List.ofFn (fun i : Fin n => a i)) :
+        1 ≤ x ∧ x ≤ n+1 := by
+      obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp (hp.mem_iff.mp hx)
+      omega
+    refine ⟨bounds _ List.mem_cons_self, ?_, ?_, ?_⟩
+    · exact fun i hi => bounds _ (List.mem_cons_of_mem _ (List.mem_ofFn.mpr ⟨⟨i, hi⟩, rfl⟩))
+    · exact fun i hi e => nd.1 (List.mem_ofFn.mpr ⟨⟨i, hi⟩, e⟩)
+    · exact fun i hi j hj e => congrArg Fin.val (nd.2 (a₁ := ⟨i, hi⟩) (a₂ := ⟨j, hj⟩) e)
+
+/-- An actual matrix obtained from a permutation of the integers 1 to n+1. -/
+def Admissible {n : ℕ} (M : Matrix (Fin n) (Fin n) ℕ) : Prop :=
+  ∃ (b : ℕ) (a : Seq), (b :: List.ofFn (fun i : Fin n => a i)).Perm (List.range' 1 (n+1)) ∧
+    M = ht n b a
+
+/-- Sharp unrestricted gap. The maximum and the second score are both
+attained. Every other admissible matrix loses at least (n+1)^(n−3) more.
+The only hypothesis is the order bound. -/
+theorem sharpSecond (n : ℕ) (hn : 8 ≤ n) :
+    let F := ht n (n+1) (best n)
+    let S := ht n (n+1) (swapped n)
+    Admissible F ∧ Admissible S ∧ S.permanent < F.permanent ∧
+    S.permanent + (n-1)*(n+1)^(n-2) = F.permanent ∧
+    ∀ M, Admissible M → M = F ∨ M = S ∨ M.permanent + (n+1)^(n-3) ≤ S.permanent := by
   have eq := swapLoss n (by omega)
-  refine ⟨legalSwap n (by omega), ?_, ?_⟩
-  · have pos : 0 < loss n := Nat.mul_pos (by omega) (Nat.pow_pos (by omega))
-    omega
-  intro b a v below close
+  have pos : 0 < loss n := Nat.mul_pos (by omega) (Nat.pow_pos (by omega))
+  refine ⟨⟨_, _, valid_iff_perm.mp (legal n), rfl⟩,
+    ⟨_, _, valid_iff_perm.mp (legalSwap n (by omega)), rfl⟩, ?_, eq, ?_⟩
+  · omega
+  rintro M ⟨b, a, permutes, rfl⟩
+  have va := valid_iff_perm.mpr permutes
   by_cases hb : b = n+1
   · subst b
-    exact (topTwo n (by omega) a v close).resolve_left (fun h => below.ne (congrArg _ h))
-  · have := v.sub
-    have := largeGap n b a hn v (by omega)
+    rcases le_or_gt ((ht n (n+1) a).permanent + (n+1)^(n-3))
+        (ht n (n+1) (swapped n)).permanent with gap | close
+    · exact Or.inr (Or.inr gap)
+    · exact (isolated n (by omega) a va close).imp_right Or.inl
+  · right; right
+    have := va.sub
+    have := largeGap n b a hn va (by omega)
     have := lossBound n (by omega)
+    have extra : (n+1)^(n-3) ≤ loss n :=
+      (Nat.pow_le_pow_right (Nat.succ_pos n) (show n-3 ≤ n-2 by omega)).trans
+        (Nat.le_mul_of_pos_left _ (by omega))
+    omega
+
+#print axioms sharpSecond
+
+theorem secondLarge (n : ℕ) (hn : 8 ≤ n) : UniqueSecond n (n+1) (swapped n) := by
+  obtain ⟨_, _, lt, _, classify⟩ := sharpSecond n hn
+  unfold UniqueSecond winningSub winningRow
+  rw [if_pos (show 7 ≤ n by omega), if_pos (show 7 ≤ n by omega)]
+  refine ⟨legalSwap n (by omega), lt, ?_⟩
+  intro b a v below close
+  rcases classify _ ⟨b, a, valid_iff_perm.mp v, rfl⟩ with e | e | gap
+  · exact False.elim (below.ne (congrArg Matrix.permanent e))
+  · exact e
+  · have : 0 < (n+1)^(n-3) := Nat.pow_pos (Nat.succ_pos n)
     omega
 
 theorem secondSeven : UniqueSecond 7 7 (alt 7) := by

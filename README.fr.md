@@ -15,7 +15,7 @@ Emile BUNEL HORRIERE · [Lire l’article (PDF, 10 pages)](article/oeis-2.0.0.pd
 
 ![Polyominos P et Q de même covariogramme, 41 cases chacun](notes/41.svg)
 
-**Quelle matrice gagne ?** Parmi les matrices de Hessenberg–Toeplitz supérieures admissibles, la gagnante porte $n+1$ sous la diagonale et $n,n-1,\ldots,1$ en première ligne pour $n\ge7$. Elle change entre les tailles 6 et 7. Pour $n\ge8$, placer une valeur plus petite sous la diagonale coûte au moins $59\,547\,135\,n^n/16\,777\,216$ sur le permanent. L’égalité a lieu uniquement pour la seconde candidate de taille 8. Cette borne ne compare pas les dispositions qui gardent $n+1$ sous la diagonale.
+**Quelle matrice gagne ?** Parmi les matrices de Hessenberg–Toeplitz supérieures admissibles, la gagnante porte $n+1$ sous la diagonale et $n,n-1,\ldots,1$ en première ligne pour $n\ge7$. Elle change entre les tailles 6 et 7. Pour $n\ge8$, placer une valeur plus petite sous la diagonale coûte au moins $59\,547\,135\,n^n/16\,777\,216$ sur le permanent. Seule la matrice de taille 8 avec $b=8$ et la première ligne $(9,7,6,5,4,3,2,1)$ atteint cette borne. Cette borne ne compare pas les dispositions qui gardent $n+1$ sous la diagonale.
 
 **Deuxième permanent sans contrainte.** Le [complément du 13 décembre 2026](article/second.pdf), distinct de la V2 sur Zenodo, classe toutes les matrices au deuxième rang. Pour $n\ge8$, on garde $b=n+1$ et on échange uniquement le 1 et le 2 de la première ligne. Cette matrice est seule au deuxième rang. Son permanent vaut
 
@@ -23,7 +23,9 @@ $$
 \mathrm{A403328}(n)-(n-1)(n+1)^{n-2}.
 $$
 
-À la taille 7, on échange plutôt la diagonale principale et la sous-diagonale. À la taille 2, quatre matrices partagent la deuxième valeur. La [preuve pour la sous-diagonale maximale](Conjectures/Second.lean) et le [classement complet](Conjectures/SecondSmall.lean) couvrent toutes les tailles à partir de 2.
+Pour $n\ge8$, le deuxième permanent dépasse le troisième d’au moins $(n+1)^{n-3}$. À la taille 8, cette borne garantit 59 049 et l’énumération donne 6 554 439. Le théorème `HT.sharpSecond` dans [Second.lean](Conjectures/Second.lean) réunit les deux matrices, leur écart exact et la borne pour les suivantes. Il porte sur les permutations de $1,\ldots,n+1$.
+
+À la taille 7, on échange plutôt la diagonale principale et la sous-diagonale. À la taille 2, quatre matrices partagent la deuxième valeur. Pour les tailles 3 à 6, la [preuve des petits cas](Conjectures/SecondSmall.lean) utilise au total 32 lignes de comparaison en plus des gagnantes.
 
 [La première version sur Zenodo](https://doi.org/10.5281/zenodo.25106912) contient le cas de 41 cases et la preuve du maximum. [Malcolm McBratney](https://doi.org/10.5281/zenodo.25092096) avait déjà déposé une démonstration du maximum. Les prolongements sont décrits ici sans revendication de priorité.
 
@@ -36,13 +38,13 @@ For every area $n\ge32$, we construct two edge-connected polyominoes with identi
 Avec [Elan](https://lean-lang.org/install/) et Python 3.10 ou plus récent, lancer depuis la racine du dépôt les commandes suivantes. Le premier lancement nécessite le téléchargement des dépendances de Mathlib.
 
 ```sh
-lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Perm.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.BigOperators.NatAntidiagonal Mathlib.Algebra.BigOperators.Intervals Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Tactic.NormNum Mathlib.Tactic.IntervalCases Mathlib.Data.Fintype.Prod Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.List.Permutation Mathlib.Data.List.FinRange
+lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Perm.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.BigOperators.NatAntidiagonal Mathlib.Algebra.BigOperators.Intervals Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Tactic.NormNum Mathlib.Tactic.IntervalCases Mathlib.Data.Fintype.Prod Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.List.FinRange
 ./verify.sh
 ```
 
 Le script exécute `lake build`, puis [Audit.lean](Audit.lean) contrôle les dépendances axiomatiques des théorèmes et certificats principaux. Seuls les axiomes usuels `propext`, `Quot.sound` et `Classical.choice` sont autorisés. Les calculs finis des preuves utilisent `decide +kernel`. Les fichiers `lean-toolchain` et `lake-manifest.json` fixent les versions utilisées.
 
-Les contrôles indépendants de [verify.py](verify.py) nécessitent uniquement la bibliothèque standard de Python. Ils comparent le dessin aux listes Lean, calculent les recouvrements par intersections et testent les huit symétries du carré. Pour les matrices de taille 2 à 7, ils énumèrent les affectations et calculent directement les permanents. Ils vérifient les deux premiers rangs par énumération, avec la récurrence à la taille 8, puis contrôlent la formule de l’écart jusqu’à 19. [verify_extensions.py](verify_extensions.py) contrôle les 18 petites paires, 2 184 formes libres, les identités polynomiales et les certificats numériques de l’écart. Le premier passage de Lean peut prendre plusieurs minutes à cause des calculs de différences vérifiés par le noyau.
+Les contrôles indépendants de [verify.py](verify.py) nécessitent uniquement la bibliothèque standard de Python. Ils comparent le dessin aux listes Lean, calculent les recouvrements par intersections et testent les huit symétries du carré. Ils énumèrent toutes les affectations par calcul direct pour les tailles 2 à 7, puis par récurrence à la taille 8. Ils vérifient aussi les 32 lignes de comparaison, la borne sous le deuxième rang à la taille 8 et la formule de l’écart entre les deux premiers jusqu’à 19. [verify_extensions.py](verify_extensions.py) contrôle les 18 petites paires, 2 184 formes libres, les identités polynomiales et les certificats numériques de l’écart. Le premier passage de Lean peut prendre plusieurs minutes à cause des calculs de différences vérifiés par le noyau.
 
 ### Recompiler l’article
 

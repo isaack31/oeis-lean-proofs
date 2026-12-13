@@ -1,70 +1,107 @@
 import Conjectures.Second
-import Mathlib.Data.List.Permutation
-import Mathlib.Data.List.FinRange
 
-/-! Small orders, checked by kernel reduction on lists of permutations.
-All indices outside the matrix are discarded before comparing rows. -/
+/-! Small orders. Prefix dominance reduces n = 3,...,6 to 2n−1
+comparison rows per order. The independent Python check still tests
+every permutation. -/
 
 namespace HT
+open Finset
 
-private def encode (n b : ℕ) (a : Seq) : List ℕ :=
-  b :: List.ofFn (fun i : Fin n => a i)
+/-- At fixed subdiagonal, a prefix bound by a comparison row starting
+at or above b forces a strict score loss unless the rows agree.
+The comparison row itself need not be a permutation. -/
+private theorem matchRow {n b : ℕ} {a c : Seq} (hn : 3 ≤ n)
+    (v : Valid n b a) (hc : b ≤ c 0)
+    (pre : ∀ j ≤ n, ∑ i ∈ range j, a i ≤ ∑ i ∈ range j, c i)
+    (rev : perm (W b c) n ≤ perm (W b a) n) :
+    ∀ i < n, a i = c i := by
+  cases n with
+  | zero => omega
+  | succ m =>
+    have := v.sub
+    refine rowUnique v hn (by omega) (by omega) ?_ pre rev
+    intro i hi _
+    cases i with
+    | zero => omega
+    | succ k =>
+      rw [expansion _ (k+1), step, show W b c 0 = c 0 by simp [W]]
+      exact (Nat.mul_le_mul_right _ hc).trans (Nat.le_add_left _ _)
 
-private theorem covers {n b : ℕ} {a : Seq} (v : Valid n b a) :
-    encode n b a ∈ (List.range' 1 (n+1)).permutations' := by
-  have nd : (encode n b a).Nodup := by
-    rw [encode, List.nodup_cons, List.nodup_ofFn]
-    constructor
-    · simp only [List.mem_ofFn, not_exists]
-      exact fun i => v.away i i.isLt
-    · exact fun i j h => Fin.ext (v.inj _ i.isLt _ j.isLt h)
-  apply List.mem_permutations'.mpr
-  apply List.Subperm.perm_of_length_le (nd.subperm ?_)
-  · simp [encode]
-  intro x hx
-  have h : 1 ≤ x ∧ x ≤ n+1 := by
-    simp only [encode, List.mem_cons, List.mem_ofFn] at hx
-    rcases hx with rfl | ⟨i, rfl⟩
-    · exact v.sub
-    · exact v.bound _ i.isLt
-  exact List.mem_range'.mpr ⟨x-1, by omega, by omega⟩
+/-- The decreasing row obtained by omitting b from n+1,...,1. -/
+private def sortedRow (n b : ℕ) : Seq := fun i =>
+  n-i + if i < n+1-b then 1 else 0
 
-private def score (n : ℕ) (l : List ℕ) :=
-  perm (W (l[0]?.getD 0) fun i => l[i+1]?.getD 0) n
+private theorem sortedPrefix {n b : ℕ} {a : Seq} (v : Valid n b a)
+    (j : ℕ) (hj : j ≤ n) :
+    ∑ i ∈ range j, a i ≤ ∑ i ∈ range j, sortedRow n b i := by
+  by_cases h : j ≤ n+1-b
+  · have t := topSum a (n+1) j (by omega)
+      (fun i hi => (v.bound i (by omega)).2)
+      (fun i hi k hk => v.inj i (by omega) k (by omega))
+    refine t.trans_eq (sum_congr rfl fun i hi => ?_)
+    have := mem_range.mp hi
+    rw [sortedRow, if_pos (by omega)]
+    omega
+  · have e : {i ∈ range j | i < n+1-b} = range (n+1-b) := by
+      ext i
+      simp only [mem_filter, mem_range]
+      omega
+    simp only [sortedRow, sum_add_distrib, sum_boole, e, card_range, Nat.cast_id]
+    have := withSub v hj
+    omega
 
-private theorem score_eq (n b : ℕ) (a : Seq) :
-    score n (encode n b a) = (ht n b a).permanent := by
-  unfold score encode
-  rw [← formula]
+private theorem altPrefix {n : ℕ} {a : Seq} (v : Valid n n a) (j : ℕ) (hj : j ≤ n) :
+    ∑ i ∈ range j, a i ≤ ∑ i ∈ range j, alt n i := by
+  simpa only [sortedRow, alt, show n+1-n = 1 by omega, Nat.lt_one_iff] using sortedPrefix v j hj
+
+/-- Take one unit from position k-1 of B and give it to position k.
+This lowers exactly the prefix of length k. When k = 1 the two leading
+entries become n,n, a useful bound even though the row is inadmissible. -/
+private def transfer (n k : ℕ) : Seq := fun i =>
+  alt n i + (if i = k then 1 else 0) - (if i = k-1 then 1 else 0)
+
+private theorem transferPrefix {n k : ℕ} {a : Seq} (v : Valid n n a)
+    (hk : 1 ≤ k)
+    (deficit : ∑ i ∈ range k, a i < ∑ i ∈ range k, alt n i)
+    (j : ℕ) (hj : j ≤ n) :
+    ∑ i ∈ range j, a i ≤ ∑ i ∈ range j, transfer n k i := by
+  have le := altPrefix v j hj
+  have eq : (∑ i ∈ range j, transfer n k i) + (∑ i ∈ range j, if i = k-1 then 1 else 0) =
+      (∑ i ∈ range j, alt n i) + (∑ i ∈ range j, if i = k then 1 else 0) := by
+    rw [← sum_add_distrib, ← sum_add_distrib]
+    refine sum_congr rfl fun i hi => Nat.sub_add_cancel ?_
+    have := mem_range.mp hi
+    unfold alt
+    split_ifs <;> omega
+  simp only [sum_ite_eq', mem_range] at eq
+  by_cases e : j = k
+  · subst j
+    split_ifs at eq <;> omega
+  · split_ifs at eq <;> omega
+
+/-- A nonmaximal score at b = n forces a deficit before the last prefix.
+The total sums agree because both assignments permute the same list. -/
+private theorem missingPrefix {n : ℕ} {a : Seq} (v : Valid n n a)
+    (below : (ht n n a).permanent < (ht n n (alt n)).permanent) :
+    ∃ k, 1 ≤ k ∧ k < n ∧ ∑ i ∈ range k, a i < ∑ i ∈ range k, alt n i := by
+  by_contra! h
+  have total := ((valid_iff_perm.mp v).trans
+    (valid_iff_perm.mp (legalAlt n v.sub.1)).symm).sum_eq
+  simp only [List.sum_cons, Nat.add_right_inj, List.sum_ofFn, Fin.sum_univ_eq_sum_range] at total
+  have equal (k : ℕ) (hk : k ≤ n) :
+      ∑ i ∈ range k, a i = ∑ i ∈ range k, alt n i := by
+    rcases hk.eq_or_lt with rfl | lt
+    · exact total
+    by_cases zero : k = 0
+    · simp [zero]
+    exact le_antisymm (altPrefix v k hk) (h k (by omega) lt)
+  apply below.ne
   apply congrArg Matrix.permanent
   apply ht_congr
   intro i hi
-  simp [hi]
-
-private def checkSmall (n r : ℕ) (s : List ℕ) : Bool :=
-  ((List.range' 1 (n+1)).permutations').all fun l =>
-    decide (score n l < r) || l == s || decide (score n l = perm (B n) n)
-
-private theorem certify {n b r : ℕ} {a : Seq} (hn : n < 7) (v : Valid n b a)
-    (value : perm (W b a) n = r) (below : r < perm (B n) n)
-    (cert : checkSmall n r (encode n b a) = true) : UniqueSecond n b a := by
-  unfold UniqueSecond winningSub winningRow
-  rw [if_neg (by omega), if_neg (by omega), formula, formula, value]
-  refine ⟨v, below, ?_⟩
-  intro c x vx h lo
-  have q := List.all_eq_true.mp cert _ (covers vx)
-  simp only [Bool.or_eq_true, decide_eq_true_eq, beq_iff_eq, score_eq] at q
-  rw [formula] at h
-  rcases q with (lt | eq) | eq
-  · exact False.elim (lt.not_ge lo)
-  · simp only [encode, List.cons.injEq] at eq
-    obtain ⟨rfl, e⟩ := eq
-    apply ht_congr
-    intro i hi
-    have same := congrArg (fun l : List ℕ => l[i]?) e
-    simpa [List.getElem?_ofFn, hi] using same
-  · rw [formula] at eq
-    exact False.elim (h.ne eq)
+  have t := equal (i+1) hi
+  rw [sum_range_succ, sum_range_succ, equal i hi.le] at t
+  exact Nat.add_left_cancel t
 
 def secondSub (n : ℕ) := if 8 ≤ n then n+1 else if n = 3 then 2 else n
 
@@ -73,8 +110,38 @@ def secondRow (n : ℕ) : Seq :=
   if n = 3 then fun i => if i = 0 then 4 else if i = 1 then 3 else 1
   else fun i => if i = 0 then n+1 else swapped n i
 
-set_option maxHeartbeats 6000000
-set_option maxRecDepth 8192
+/-- Each comparison row either scores strictly less than the proposed
+second matrix or describes that very matrix. -/
+private abbrev Fits (n b : ℕ) (c : Seq) : Prop :=
+  perm (W b c) n < perm (W (secondSub n) (secondRow n)) n ∨
+    (b = secondSub n ∧ ∀ i : Fin n, c i = secondRow n i)
+
+/-- The only finite score comparisons at orders three through six.
+Besides B itself, we check A, the n-1 decreasing rows and n-1 transfers. -/
+private theorem smallTable (n : ℕ) (lo : 3 ≤ n) (hi : n < 7) :
+    perm (W (secondSub n) (secondRow n)) n < perm (B n) n ∧
+    perm (A n) n < perm (W (secondSub n) (secondRow n)) n ∧
+    ∀ j : Fin (n-1), Fits n (j.val+1) (sortedRow n (j.val+1)) ∧
+      Fits n n (transfer n (j.val+1)) := by
+  interval_cases n <;> decide +kernel
+
+/-- Turn the bound for a comparison row into a classification of all
+assignments it dominates. In particular this rules out ties. -/
+private theorem exactRow {n b : ℕ} {a c : Seq} (hn : 3 ≤ n)
+    (v : Valid n b a) (hc : b ≤ c 0)
+    (pre : ∀ j ≤ n, ∑ i ∈ range j, a i ≤ ∑ i ∈ range j, c i)
+    (fits : Fits n b c)
+    (close : perm (W (secondSub n) (secondRow n)) n ≤ perm (W b a) n) :
+    ht n b a = ht n (secondSub n) (secondRow n) := by
+  rcases fits with lt | ⟨e, row⟩
+  · have same := ht_congr (b := b) (matchRow hn v hc pre (lt.le.trans close))
+    rw [← formula n b a, same, formula] at close
+    exact False.elim (lt.not_ge close)
+  · have ref : ht n b c = ht n (secondSub n) (secondRow n) := by
+      rw [e]
+      exact ht_congr (fun i hi => row ⟨i, hi⟩)
+    rw [← formula, ← ref, formula] at close
+    exact (ht_congr (matchRow hn v hc pre close)).trans ref
 
 private theorem smallOrders (n : ℕ) (lo : 3 ≤ n) (hi : n < 7) :
     UniqueSecond n (secondSub n) (secondRow n) := by
@@ -86,15 +153,28 @@ private theorem smallOrders (n : ℕ) (lo : 3 ≤ n) (hi : n < 7) :
       constructor <;> intros <;> (try split_ifs at *) <;> omega
     · simp only [if_neg three]
       constructor <;> (try unfold swapped) <;> intros <;> (try split_ifs at *) <;> omega
-  interval_cases n
-  · exact certify (by decide) v (r := 116) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
-  · exact certify (by decide) v (r := 1957) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
-  · exact certify (by decide) v (r := 46106) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
-  · exact certify (by decide) v (r := 1336975) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
+  obtain ⟨lt, top, table⟩ := smallTable n lo hi
+  unfold UniqueSecond winningSub winningRow
+  rw [if_neg (by omega), if_neg (by omega)]
+  refine ⟨v, by rw [formula, formula]; exact lt, ?_⟩
+  intro b a va below close
+  rw [formula, formula] at close
+  have := va.sub
+  have tests (j : ℕ) (hj : 1 ≤ j) (jn : j < n) :
+      Fits n j (sortedRow n j) ∧ Fits n n (transfer n j) := by
+    have t := table ⟨j-1, by omega⟩
+    simpa only [Nat.sub_add_cancel hj] using t
+  rcases lt_trichotomy b n with hb | rfl | hb
+  · apply exactRow lo va _ (sortedPrefix va) (tests b (by omega) hb).1 close
+    unfold sortedRow
+    omega
+  · obtain ⟨k, hk, kn, deficit⟩ := missingPrefix va below
+    apply exactRow lo va _ (transferPrefix va hk deficit) (tests k hk kn).2 close
+    simp only [transfer, alt]
+    split_ifs <;> omega
+  · obtain rfl : b = n+1 := by omega
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ n by omega)
+    exact False.elim (top.not_ge (close.trans (topCase va)))
 
 /-- Complete classification for every order with a unique maximum. -/
 theorem secondPermanent (n : ℕ) (hn : 3 ≤ n) :

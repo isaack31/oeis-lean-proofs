@@ -10,6 +10,8 @@ import Conjectures.SecondSmall
 #check HT.existsUniqueOptimal
 #check HT.sharpGap
 #check HT.sharpGapEquality
+#check HT.valid_iff_perm
+#check HT.sharpSecond
 #check HT.secondPermanent
 #check HT.swapLoss
 #check HT.secondTwo

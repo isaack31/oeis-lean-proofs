@@ -30,9 +30,9 @@ pdftitle={The second largest permanent in OEIS A403328},pdfauthor={Emile Bunel H
 We determine the second largest distinct permanent of an upper Hessenberg--Toeplitz
 matrix whose diagonals carry the integers $1,\ldots,n+1$ in some order.
 For $n\ge8$ the unique second matrix exchanges the last two entries of the
-maximizing first row. The loss is exactly $(n-1)(n+1)^{n-2}$. The key estimate
-separates this exchange from every earlier change of prefix. We also classify
-orders two through seven.
+maximizing first row. The loss is exactly $(n-1)(n+1)^{n-2}$. A comparison
+of prefix sums places every remaining matrix at least $(n+1)^{n-3}$ below
+the second value. We also classify orders two through seven.
 \end{abstract}
 
 \section{The two highest values}
@@ -46,10 +46,12 @@ and $S_n$ the largest value strictly below $F_n$. Set $d=n+1$ and write
 For $n\ge3$ let $C$ be $A$ with the final $2,1$ replaced by $1,2$.
 
 \begin{thm}\label{main}
-For every $n\ge8$ the unique matrix attaining $S_n$ is $C$, and
+For every $n\ge8$, $A$ and $C$ uniquely attain $F_n$ and $S_n$, respectively, with
 \[
  \boxed{\quad S_n=F_n-(n-1)(n+1)^{n-2}.\quad}
 \]
+Every admissible $M$ other than $A$ and $C$ satisfies
+$\per M\le S_n-(n+1)^{n-3}$ for $n\ge8$.
 For $3\le n\le7$ the second matrix is also unique and is given below.
 For $n=2$ the four matrices with $a_0\in\{1,2\}$ all attain $S_2=7$.
 \end{thm}
@@ -101,7 +103,7 @@ available entries. As $E_n=0$, subtraction in~\eqref{conv} and summation by part
 \begin{lem}\label{drop}
 The weights are nonincreasing. For every $1\le k\le n-2$,
 \[
- w_{k-1}-w_k>(n-1)d^{n-2}.
+ w_{k-1}-w_k\ge (n-1)d^{n-2}+d^{n-3}.
 \]
 \end{lem}
 \begin{proof}
@@ -111,7 +113,7 @@ subtracting the second expansion in~\eqref{conv} at successive indices yields
  D_j=P_{j+1}-P_j+\sum_{i=0}^{j-1}(v_{i+1}-v_i)H_{j-1-i}
  \qquad(1\le j\le n-2).
 \]
-Here $P_{j+1}-P_j\ge u_j\ge d^j$ by the terms at $0$ and $j$ in the recurrence.
+The two distinct terms at $0$ and $j$ give $P_{j+1}\ge a_0P_j+u_j\ge P_j+d^j$.
 All coefficient differences are nonnegative since $d(n-i-1)\ge n-i$
 for $0\le i\le n-2$. Thus $D_j\ge0$ for $0\le j\le n-2$, whence $H_j\ge d^j$ up to $j=n-1$,
 starting from $H_0=1$. Keeping just $i=0$ in the sum gives
@@ -119,21 +121,24 @@ starting from $H_0=1$. Keeping just $i=0$ in the sum gives
  D_j\ge d^j+\big((n-2)d+1\big)d^{j-1}
       =(n-1)d^j+d^{j-1}.
 \]
-Now $w_{k-1}-w_k=d^{k-1}D_{n-1-k}$. This proves both assertions.
+Multiply by $d^{k-1}$ at $j=n-1-k$ to obtain the claimed bound on
+$w_{k-1}-w_k$. The final drop is $d^{n-2}D_0$, which vanishes exactly when $a_0=1$.
 \end{proof}
 
 If any $E_k>0$ for $k\le n-2$, equation~\eqref{prefix} and Lemma~\ref{drop}
-give a loss strictly larger than $(n-1)d^{n-2}$. Otherwise the first $n-2$
+give a loss of at least $(n-1)d^{n-2}+d^{n-3}$. Otherwise the first $n-2$
 entries agree with $A$ by taking successive differences. Only $A$ and $C$
 remain. For $C$ we have $E_{n-1}=1$ and $a_0=n$, so that
 \begin{equation}\label{gap}
  \per A-\per C=d^{n-2}D_0=(n-1)d^{n-2}.
 \end{equation}
-Thus $C$ is uniquely second at $b=d$ for every $n\ge3$.
+Thus $C$ is uniquely second at $b=d$ for every $n\ge3$. All other rows
+apart from $A$ and $C$ lose at least $d^{n-3}$ relative to $C$.
 
 \newpage
 \section{Comparison across subdiagonals}
 \begin{proof}[Proof of Theorem~\ref{main}]
+\textit{Orders eight and above.}
 For $n\ge8$ and any $M$ with $b\le n$, Theorem 5 of~\cite{v2} gives
 \[
  \per A-\per M\ \ge\ \frac{59\,547\,135}{16\,777\,216}\,n^n\ >\ 3n^n.
@@ -144,31 +149,97 @@ $n(d-k)-d(d-k-1)=k\ge0$. At $k=n-2$ this gives
 \[
  3(n-1)d^{n-2}\le(n^2-1)n^{n-2}<n^n.
 \]
-Thus every change of subdiagonal costs strictly more than the exchange
-defining $C$, and the fixed-subdiagonal comparison proves uniqueness.
+Put $L=(n-1)d^{n-2}$. Since $d^{n-3}\le L$, we obtain
+\[
+  \per A-\per M > 3n^n > 2L \ge L+d^{n-3}.
+\]
+Subtracting $L$ gives the required bound below $\per C$. Section 2 already
+gives the same bound at $b=d$ outside $\{A,C\}$.
 
-For $n=7$ the loss in~\eqref{gap} is $196\,608$. The best matrix with
+\textit{Order seven.} For $n=7$ the loss in~\eqref{gap} is $196\,608$. The best matrix with
 $b\le7$ is $B$ and its loss is only $7\,518$~\cite[Table 2]{mc}.
 Uniqueness in this class follows from the strict comparison for $b<7$
 and the equality case at $b=7$ in the proof of Theorem 4 of~\cite{v2}.
 This gives the exceptional second matrix at order seven.
 
-For $3\le n\le6$ we exhaust the $(n+1)!$ permutations using the recurrence
-of Section 2 with $u_i=b^ia_i$. For each of these four orders, the displayed
-witness has the stated score $S_n<F_n$. Each assignment has score below
-$S_n$, equals the witness, or has score $F_n=\per B$. The finite checks
-are included in the proof files. Finally, at $n=2$ the permanent is
-$a_0^2+ba_1$, which is 11 for $a_0=3$ and 7 otherwise.
+\textit{Orders three through six.} The maximum is $\per B$ by
+\cite[Theorem 4]{v2}. We reduce the search below $B$ to $2n-1$ comparison
+rows at each order. The following observation also works for auxiliary
+rows with repeated entries.
+
+Fix $b$ and compare an admissible row $a$ with a nonnegative row $c$ such
+that $c_0\ge b$ and both totals agree. Suppose each prefix sum of $a$ is at
+most the corresponding sum of $c$. Then the permanent for $a$ is strictly
+smaller unless $a=c$. Indeed, use~\eqref{conv} with $u_i=b^ia_i$ and
+$v_i=b^ic_i$. Its second expansion gives
+\[
+ H_{j+1}\ge P_{j+1}+c_0H_j>bH_j.
+\]
+Thus $b^iH_{n-1-i}$ decreases strictly. Formula~\eqref{prefix} with
+$E_k=\sum_{i<k}(c_i-a_i)$ proves the assertion.
+
+For $b=d$ take $A$ as an upper bound by Section 2. For $1\le b<n$ take
+$R_b$ with the remaining entries in decreasing order. This row starts with
+$d$ and maximizes every prefix sum, giving the fixed-subdiagonal bound
+of~\cite[Lemma 6]{mc} and its equality case for these $b$.
+
+For $b=n$ write $r$ for the row of $B$. Every other admissible row is
+deficient at some prefix of length $1\le k<n$, since $r$ is decreasing and
+the totals agree. Form $T_k$ from $B$ by subtracting one from $r_{k-1}$ and
+adding one to $r_k$. Only the prefix of length $k$ changes. The deficit
+there is an integer at least one, so $T_k$ still dominates the given row.
+Its leading entry is at least $n$. For $k=1$ the first two entries become
+$n,n$ and the row serves only as a bound. For $k>1$ the transfer simply
+exchanges consecutive entries.
+
+\newpage
+\noindent
+The recurrence of Section 2 gives the following 32 comparison values.
+Within each list the index runs from $1$ to $n-1$ in increasing order.
+Bold type marks the largest entry in each row of the table.
+\begin{center}
+\small
+\begin{tabular}{@{}crll@{}}
+\toprule
+$n$ & $\per A$ & $\per R_b$ & $\per T_k$\\
+\midrule
+3 & 91 & $90,\ \mathbf{116}$ & $90,\ 106$\\[3pt]
+4 & $1\,726$ & $973,\ 1\,417,\ 1\,876$ & $1\,600,\ 1\,833,\ \mathbf{1\,957}$\\[3pt]
+5 & $42\,665$ & $13\,056,\ 20\,568,\ 30\,483,\ 41\,152$ &
+  $37\,500,\ 42\,211,\ 44\,781,\ \mathbf{46\,106}$\\[3pt]
+6 & $1\,293\,244$ & $209\,304,\ 349\,869,\ 554\,887,$ &
+  $1\,093\,824,\ 1\,220\,161,\ 1\,288\,231,$\\
+  & & $831\,369,\ 1\,140\,849$ & $1\,320\,775,\ \mathbf{1\,336\,975}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $n=3$ the largest bound is attained by $R_2$. At $n=4,5,6$ it is
+attained by $T_{n-1}$. These matrices are admissible, their values are below
+$\per B$, and the strict prefix comparison excludes any tie.
+
+\textit{Order two.} The permanent is $a_0^2+ba_1$, which is 11 for $a_0=3$
+and 7 otherwise. Each of the two remaining choices of $a_0$ allows two
+orders of the other entries.
 \end{proof}
 
-\paragraph{Verification.}
+\section{Verification}
 The \href{https://github.com/isaack31/oeis-lean-proofs}{companion repository}
-uses Lean and Mathlib 4.24.0. In \texttt{Second.lean},
-\texttt{HT.topTwo} and \texttt{HT.swapLoss} give the fixed-subdiagonal result.
+uses Lean and Mathlib 4.24.0. The theorem \texttt{HT.sharpSecond} in
+\texttt{Second.lean} states the two witnesses, their exact difference and the
+bound for all remaining matrices in one statement, assuming only $n\ge8$.
+The predicate \texttt{HT.Admissible} uses a permutation of $1,\ldots,n+1$.
+The lemma \texttt{HT.valid\_iff\_perm} proves equivalence with the bounds
+and distinctness conditions used in the proof. The lemma \texttt{HT.formula}
+connects the recurrence to Mathlib's permutation sum for the permanent.
+
 In \texttt{SecondSmall.lean}, \texttt{HT.twoHighest} and \texttt{HT.secondTwoCases}
-classify the top two matrices for $n\ge3$ and the four second-place assignments at $n=2$, respectively, using Mathlib's matrix permanent.
-The finite enumeration uses kernel reduction. Run \texttt{./verify.sh}
-for the build, axiom audit and independent Python checks.
+complete the classification. The small comparison table is checked by kernel
+reduction. Run \texttt{./verify.sh} for the build, axiom audit and independent
+Python checks, including exhaustive enumeration through order eight.
+
+For example, at $n=8$ the guaranteed separation below $S_8$ is $9^5=59\,049$.
+The largest remaining permanent among all $9!$ assignments is $1\,900\,811\,818$,
+so the actual separation is $6\,554\,439$. This illustrates the slack in the lower bound of Theorem~\ref{main}.
 
 \paragraph{Disclosure.}
 OpenAI Codex assisted with the arguments, formalization, checks and writing.

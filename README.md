@@ -45,20 +45,22 @@ $$
 \mathrm{A403328}(n)-(n-1)(n+1)^{n-2}.
 $$
 
-At order 7 the second matrix instead exchanges the main diagonal and the subdiagonal. At order 2 four matrices share the second value. The [fixed-subdiagonal proof](Conjectures/Second.lean) and [full classification](Conjectures/SecondSmall.lean) cover every order from 2 onwards. This supplement is separate from the archived Zenodo v2. See the [scope of the literature check](notes/en/second-sources.md).
+For $n\ge8$, every remaining matrix scores at least $(n+1)^{n-3}$ below the second value. This is a lower bound. At order 8 it guarantees 59,049, while enumeration gives 6,554,439. The theorem `HT.sharpSecond` in [Second.lean](Conjectures/Second.lean) combines the witnesses, exact gap and separation for matrices built from permutations.
+
+At order 7 the second matrix instead exchanges the main diagonal and the subdiagonal. At order 2 four matrices share the second value. The [small-order proof](Conjectures/SecondSmall.lean) uses 32 comparison rows besides the winners across orders 3 through 6. This supplement is separate from the archived Zenodo v2. See the [scope of the literature check](notes/en/second-sources.md).
 
 ## Reproduce the checks
 
 Install [Elan](https://lean-lang.org/install/) and Python 3.10 or later. Run the following commands at the repository root. The first run downloads the pinned Mathlib dependencies.
 
 ```sh
-lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Perm.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.BigOperators.NatAntidiagonal Mathlib.Algebra.BigOperators.Intervals Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Tactic.NormNum Mathlib.Tactic.IntervalCases Mathlib.Data.Fintype.Prod Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.List.Permutation Mathlib.Data.List.FinRange
+lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Perm.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.BigOperators.NatAntidiagonal Mathlib.Algebra.BigOperators.Intervals Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Tactic.NormNum Mathlib.Tactic.IntervalCases Mathlib.Data.Fintype.Prod Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.List.FinRange
 ./verify.sh
 ```
 
-The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 29 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
+The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 32 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
 
-[verify.py](verify.py) checks the original drawing against the Lean coordinates and checks the top two distinct scores by enumerating every assignment at orders 2 through 7 directly and at order 8 by recurrence. [verify_extensions.py](verify_extensions.py) checks 18 small pairs, 2,184 distinct free shapes, two polynomial identities and the numerical gap certificates. Both scripts use only the Python standard library. The proofs of the universal statements are in Lean.
+[verify.py](verify.py) checks the original drawing against the Lean coordinates and checks the top two distinct scores by enumerating every assignment at orders 2 through 7 directly and at order 8 by recurrence. It also checks the comparison rows and the separation at order 8. [verify_extensions.py](verify_extensions.py) checks 18 small pairs, 2,184 distinct free shapes, two polynomial identities and the numerical gap certificates. Both scripts use only the Python standard library. The proofs of the universal statements are in Lean.
 
 ## Build the paper
 

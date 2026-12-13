@@ -111,6 +111,29 @@ def second_order(n):
     return (*base[:-2], 1, 2)
 
 
+def check_comparisons(n, direct, second):
+    """Check all 2n-1 bound rows against the permutation sum and the paper."""
+    a, b = candidates(n)
+    decreasing = [(d, *(x for x in a if x != d)) for d in range(1, n)]
+    transfers = []
+    for k in range(1, n):
+        row = list(b)
+        row[k] -= 1
+        row[k+1] += 1
+        transfers.append(tuple(row))
+    rows = [a, *decreasing, *transfers]
+    assert len(set(rows)) == 2*n-1
+    assert all(by_recurrence(row) == direct(row) for row in rows)
+    assert [row for row in rows if direct(row) >= second] == [second_order(n)]
+    expected = {
+        3: (91, 116, 106),
+        4: (1726, 1876, 1957),
+        5: (42665, 41152, 46106),
+        6: (1293244, 1140849, 1336975),
+    }
+    assert (direct(a), max(map(direct, decreasing)), max(map(direct, transfers))) == expected[n]
+
+
 def check_permanents():
     for n in range(2, 8):
         terms = list(nonzero_terms(n))
@@ -127,6 +150,8 @@ def check_permanents():
             assert second == 7
         else:
             assert direct(second_order(n)) == second
+            if n <= 6:
+                check_comparisons(n, direct, second)
         assert scores[winner] == (2 if n == 2 else 1)
         assert (direct(a), direct(b)) == (by_recurrence(a), by_recurrence(b))
         assert winner == max(direct(a), direct(b))
@@ -139,10 +164,15 @@ def check_permanents():
     top = candidates(n)[0], second_order(n)
     first, second = map(by_recurrence, top)
     assert (first, second) == (1911086344, 1907366257)
-    for order in permutations(range(1, n+2)):
-        if order not in top:
-            assert by_recurrence(order) < second
-    print(f"n=8 | {factorial(9)} assignments | max={first} second={second} multiplicity=1")
+    third, other = max((by_recurrence(order), order)
+                       for order in permutations(range(1, n+2)) if order not in top)
+    assert second - third >= (n+1)**(n-3)
+    # Check the three leading values independently from the matrix definition.
+    terms = list(nonzero_terms(n))
+    for order, expected in zip((*top, other), (first, second, third)):
+        assert sum(prod(order[j] for j in term) for term in terms) == expected
+    print(f"n=8 | {factorial(9)} assignments | max={first} second={second} "
+          f"third={third} separation={second-third} bound={(n+1)**(n-3)}")
     for n in range(7, 20):
         a, b = candidates(n)
         assert by_recurrence(a) > by_recurrence(b)
