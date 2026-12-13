@@ -1,5 +1,6 @@
 import Conjectures.FreeBound
 import Conjectures.SecondSmall
+import Conjectures.Third
 
 #check HT.maximumPermanent
 #check Polyomino.refutation
@@ -17,3 +18,4 @@ import Conjectures.SecondSmall
 #check HT.secondTwo
 #check HT.twoHighest
 #check HT.secondTwoCases
+#check HT.threeHighest

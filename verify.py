@@ -111,6 +111,11 @@ def second_order(n):
     return (*base[:-2], 1, 2)
 
 
+def third_order(n):
+    assert n >= 8
+    return (*candidates(n)[0][:-3], 2, 3, 1)
+
+
 def check_comparisons(n, direct, second):
     """Check all 2n-1 bound rows against the permutation sum and the paper."""
     a, b = candidates(n)
@@ -125,13 +130,15 @@ def check_comparisons(n, direct, second):
     assert len(set(rows)) == 2*n-1
     assert all(by_recurrence(row) == direct(row) for row in rows)
     assert [row for row in rows if direct(row) >= second] == [second_order(n)]
+    # The complete comparison table in article/second.tex, in display order.
     expected = {
-        3: (91, 116, 106),
-        4: (1726, 1876, 1957),
-        5: (42665, 41152, 46106),
-        6: (1293244, 1140849, 1336975),
+        3: (91, 90, 116, 90, 106),
+        4: (1726, 973, 1417, 1876, 1600, 1833, 1957),
+        5: (42665, 13056, 20568, 30483, 41152, 37500, 42211, 44781, 46106),
+        6: (1293244, 209304, 349869, 554887, 831369, 1140849, 1093824,
+            1220161, 1288231, 1320775, 1336975),
     }
-    assert (direct(a), max(map(direct, decreasing)), max(map(direct, transfers))) == expected[n]
+    assert tuple(map(direct, rows)) == expected[n]
 
 
 def check_permanents():
@@ -161,25 +168,29 @@ def check_permanents():
               f"A={direct(a)} B={direct(b)} max={winner} second={second} multiplicity={scores[second]}")
     # Check the transition at 8 against all 9! assignments by recurrence.
     n = 8
-    top = candidates(n)[0], second_order(n)
-    first, second = map(by_recurrence, top)
-    assert (first, second) == (1911086344, 1907366257)
-    third, other = max((by_recurrence(order), order)
-                       for order in permutations(range(1, n+2)) if order not in top)
-    assert second - third >= (n+1)**(n-3)
+    top = candidates(n)[0], second_order(n), third_order(n)
+    first, second, third = map(by_recurrence, top)
+    assert (first, second, third) == (1911086344, 1907366257, 1900811818)
+    assert all(by_recurrence(order) < third
+               for order in permutations(range(1, n+2)) if order not in top)
     # Check the three leading values independently from the matrix definition.
     terms = list(nonzero_terms(n))
-    for order, expected in zip((*top, other), (first, second, third)):
+    for order, expected in zip(top, (first, second, third)):
         assert sum(prod(order[j] for j in term) for term in terms) == expected
     print(f"n=8 | {factorial(9)} assignments | max={first} second={second} "
-          f"third={third} separation={second-third} bound={(n+1)**(n-3)}")
+          f"third={third} separation={second-third} all three unique")
     for n in range(7, 20):
         a, b = candidates(n)
         assert by_recurrence(a) > by_recurrence(b)
         if n >= 8:
-            gap = by_recurrence(a) - by_recurrence(second_order(n))
-            assert gap == (n-1)*(n+1)**(n-2)
-    print("A403328 | exact comparison of the two candidates for n=7..19 passed")
+            first = by_recurrence(a)
+            second = by_recurrence(second_order(n))
+            third = by_recurrence(third_order(n))
+            assert first - second == (n-1)*(n+1)**(n-2)
+            assert second - third == (2*n*n-2*n-1)*(n+1)**(n-3)
+            assert first - third == (3*n*n-2*n-2)*(n+1)**(n-3)
+            assert first > second > third > by_recurrence(b)
+    print("A403328 | maximum comparison n=7..19 and both exact gaps n=8..19 passed")
 
 
 if __name__ == "__main__":

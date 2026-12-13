@@ -4,10 +4,10 @@
 \geometry{top=28mm,bottom=26mm,left=29mm,right=29mm,headheight=15pt,headsep=13pt}
 \definecolor{accent}{HTML}{184F62}
 \hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
-pdftitle={The second largest permanent in OEIS A403328},pdfauthor={Emile Bunel Horriere}}
+pdftitle={The three largest permanents in OEIS A403328},pdfauthor={Emile Bunel Horriere}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\footnotesize\itshape E. Bunel Horriere}
-\fancyhead[R]{\footnotesize\itshape The second largest permanent in OEIS A403328}
+\fancyhead[R]{\footnotesize\itshape The three largest permanents in OEIS A403328}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 \setlength{\parskip}{2pt}
@@ -20,38 +20,42 @@ pdftitle={The second largest permanent in OEIS A403328},pdfauthor={Emile Bunel H
 \begin{document}
 \thispagestyle{plain}
 \begin{center}
-{\LARGE\bfseries The second largest permanent in OEIS A403328\par}
+{\Large\bfseries The three largest permanents in OEIS A403328\par}
 \vspace{10pt}
 {\large Emile Bunel Horriere\par}
 \vspace{4pt}
-{\small 13 December 2026\quad$\cdot$\quad Supplement to \href{https://doi.org/10.5281/zenodo.25107722}{version 2.0.0}}
+{\small 13 December 2026\quad$\cdot$\quad Supplement to \href{https://doi.org/10.5281/zenodo.25107722}{v2.0.0}
+\quad$\cdot$\quad \href{https://doi.org/10.5281/zenodo.25151150}{Zenodo v3.0.0}}
 \end{center}
 \begin{abstract}
-We determine the second largest distinct permanent of an upper Hessenberg--Toeplitz
-matrix whose diagonals carry the integers $1,\ldots,n+1$ in some order.
-For $n\ge8$ the unique second matrix exchanges the last two entries of the
-maximizing first row. The loss is exactly $(n-1)(n+1)^{n-2}$. A comparison
-of prefix sums places every remaining matrix at least $(n+1)^{n-3}$ below
-the second value. We also classify orders two through seven.
+We determine the three largest distinct permanents of upper Hessenberg--Toeplitz
+matrices whose diagonals carry $1,\ldots,n+1$ in some order, for every $n\ge8$.
+The three matrices are unique. Their first rows differ only in the order of the
+last three entries. We combine a quantitative comparison of prefix sums with
+McBratney's growth lemma. We also classify the second rank for $2\le n\le7$.
 \end{abstract}
 
-\section{The two highest values}
+\section{The three highest values}
 Write $(b\,;\,a_0,\ldots,a_{n-1})$ for a permutation of $1,\ldots,n+1$, with $n\ge2$.
-The corresponding matrix $M$ has $M_{ij}=a_{j-i}$ for $j\ge i$, subdiagonal $b$
-and zeros below it. Let $F_n$ be the maximum of $\per M$ as in~\cite{oeis}
-and $S_n$ the largest value strictly below $F_n$. Set $d=n+1$ and write
+Index rows and columns from $0$ to $n-1$. The matrix $M$ has $M_{ij}=a_{j-i}$ for $j\ge i$, subdiagonal $b$ and zeros below it.
+Let $F_n$ be the maximum of $\per M$ as in~\cite{oeis}. Write $S_n$ and $T_n$
+for the second and third distinct values in descending order when they exist.
+Set $d=n+1$ and write
 \[
  A=(d\,;\,n,n-1,\ldots,1),\qquad B=(n\,;\,d,n-1,\ldots,1).
 \]
-For $n\ge3$ let $C$ be $A$ with the final $2,1$ replaced by $1,2$.
+For $n\ge3$ form $C$ and $G$ from $A$ by replacing its suffix $3,2,1$ by
+$3,1,2$ and $2,3,1$, respectively.
 
 \begin{thm}\label{main}
-For every $n\ge8$, $A$ and $C$ uniquely attain $F_n$ and $S_n$, respectively, with
+For every $n\ge8$, the unique matrices attaining $F_n,S_n,T_n$ are $A,C,G$,
+respectively. The gaps are
 \[
- \boxed{\quad S_n=F_n-(n-1)(n+1)^{n-2}.\quad}
+ \boxed{\begin{aligned}
+ F_n-S_n&=(n-1)(n+1)^{n-2},\\
+ S_n-T_n&=(2n^2-2n-1)(n+1)^{n-3}.
+ \end{aligned}}
 \]
-Every admissible $M$ other than $A$ and $C$ satisfies
-$\per M\le S_n-(n+1)^{n-3}$ for $n\ge8$.
 For $3\le n\le7$ the second matrix is also unique and is given below.
 For $n=2$ the four matrices with $a_0\in\{1,2\}$ all attain $S_2=7$.
 \end{thm}
@@ -71,18 +75,17 @@ $n$ & Matrix attaining $S_n$ & $F_n$ & $S_n$\\
 \end{center}
 
 McBratney~\cite[Theorem 1]{mc} proved $F_n=\per A$ for $n\ge7$.
-His Table 2 compares $A$ with the best matrix under $b\le n$.
-The uniform bound in~\cite[Theorem 5]{v2} has the same restriction.
-The missing comparison is between $C$ and every other rearrangement at $b=d$.
-At order eight, changing $b$ costs at least $59\,547\,135$, whereas exchanging
-the last two entries costs only $3\,720\,087$.
+His Table 2 and the uniform bound in~\cite[Theorem 5]{v2} compare $A$
+with matrices having $b\le n$. At order eight that restriction costs
+at least $59\,547\,135$. The losses for $C$ and $G$ are only $3\,720\,087$
+and $10\,274\,526$. We therefore begin with $b=d$.
 
 \newpage
 \section{A quantitative prefix comparison}
 Fix $n\ge3$ and $b=d$. Put $u_i=d^ia_i$, $v_i=d^i(n-i)$ for $0\le i<n$.
 Let $P_k,Q_k$ be the leading principal permanents of $M,A$, respectively,
 with $P_0=Q_0=1$. Choosing column $i$ in the first row forces $i$ subdiagonal
-entries. Hence, for $0\le k<n$,
+entries. Transposing the matrix in Goy~\cite[p.~88, eq.~(3)]{goy} gives the same recurrence. For $0\le k<n$,
 \[
  P_{k+1}=\sum_{i=0}^k u_iP_{k-i},\qquad
  Q_{k+1}=\sum_{i=0}^k v_iQ_{k-i}.
@@ -107,7 +110,7 @@ The weights are nonincreasing. For every $1\le k\le n-2$,
 \]
 \end{lem}
 \begin{proof}
-Put $D_j=H_{j+1}-dH_j$. We have $D_0=a_0-1\ge0$. Since $v_0=d-1$,
+Put $D_j=H_{j+1}-dH_j$ and $K=v_1-v_0=n^2-n-1$. We have $D_0=a_0-1\ge0$. Since $v_0=d-1$,
 subtracting the second expansion in~\eqref{conv} at successive indices yields
 \[
  D_j=P_{j+1}-P_j+\sum_{i=0}^{j-1}(v_{i+1}-v_i)H_{j-1-i}
@@ -118,11 +121,10 @@ All coefficient differences are nonnegative since $d(n-i-1)\ge n-i$
 for $0\le i\le n-2$. Thus $D_j\ge0$ for $0\le j\le n-2$, whence $H_j\ge d^j$ up to $j=n-1$,
 starting from $H_0=1$. Keeping just $i=0$ in the sum gives
 \[
- D_j\ge d^j+\big((n-2)d+1\big)d^{j-1}
-      =(n-1)d^j+d^{j-1}.
+ D_j\ge P_{j+1}-P_j+K H_{j-1}\ge d^j+K d^{j-1}
+      =n^2d^{j-1}.
 \]
-Multiply by $d^{k-1}$ at $j=n-1-k$ to obtain the claimed bound on
-$w_{k-1}-w_k$. The final drop is $d^{n-2}D_0$, which vanishes exactly when $a_0=1$.
+For $j=n-1-k$ we have $w_{k-1}-w_k=d^{k-1}D_j$. Now use $n^2=(n-1)d+1$. The final drop is $d^{n-2}D_0$, which vanishes exactly when $a_0=1$.
 \end{proof}
 
 If any $E_k>0$ for $k\le n-2$, equation~\eqref{prefix} and Lemma~\ref{drop}
@@ -132,8 +134,63 @@ remain. For $C$ we have $E_{n-1}=1$ and $a_0=n$, so that
 \begin{equation}\label{gap}
  \per A-\per C=d^{n-2}D_0=(n-1)d^{n-2}.
 \end{equation}
-Thus $C$ is uniquely second at $b=d$ for every $n\ge3$. All other rows
-apart from $A$ and $C$ lose at least $d^{n-3}$ relative to $C$.
+Thus $C$ is uniquely second at $b=d$ for every $n\ge3$. We next sharpen
+the estimate for the other rows to an attained bound.
+
+\newpage
+\section{The third matrix at the largest subdiagonal}
+Assume $n\ge8$ and $b=d$. We first compute the loss for $G$. Its only nonzero
+prefix deficit is $E_{n-2}=1$. Its first two entries are $n,n-1$, giving
+$P_1=Q_1=n$ and $P_2=Q_2=2n^2-1$. Hence $H_1=2n$, $H_2=5n^2-2$ and
+$D_1=3n^2-2n-2$. With $R=3K+d=3n^2-2n-2$, equation~\eqref{prefix} gives
+\begin{equation}\label{third}
+ \per A-\per G=R\,d^{n-3}.
+\end{equation}
+Subtracting~\eqref{gap} gives $\per C-\per G=(2n^2-2n-1)d^{n-3}>0$.
+
+\paragraph{The first two entries are forced.}
+Suppose $\per M\ge\per G$. At any prefix of length $k$ with $E_k\ge1$,
+a single term of~\eqref{prefix} costs at least $d^{k-1}D_j$ with $j=n-1-k$.
+Thus for $1\le k\le n-2$,
+\begin{equation}\label{cut}
+ D_j>R\,d^{j-1}\quad\Longrightarrow\quad E_k=0.
+\end{equation}
+Starting with $H_1\ge d$, apply $H_{j+1}\ge dH_j+n^2d^{j-1}$ from Lemma~\ref{drop}
+at $j=1,2,3$. This gives
+\[
+ H_4\ge d^4+3n^2d^2>3d^4,
+\]
+since $3n^2>2d^2$. Therefore $H_r>3d^r$ for $4\le r\le n-1$.
+For $5\le j\le n-2$ we now have
+$D_j\ge d^j+K H_{j-1}>R\,d^{j-1}$.
+Taking $k=1,2$ in~\eqref{cut} gives $E_1=E_2=0$, so $a_0=n$ and $a_1=n-1$.
+
+\paragraph{Growth without sorting.}
+We use McBratney's Lemma~4~\cite{mc} with $s=d$ and $t_0=n$.
+For any admissible row starting with $n$ at $b=d$, we have
+\[
+ P_{j+1}-dP_j=\sum_{i=0}^{j-1}(u_{i+1}-u_i)P_{j-1-i}\ge0
+ \qquad(1\le j<n).
+\]
+Indeed the recurrence gives the identity since $a_0=d-1$, and
+$d a_{i+1}\ge d>a_i$. No condition on the order of the remaining entries
+is needed. For our competitor, $P_2=2n^2-1$ and $H_1=2n$. Hence for
+$2\le j\le n-2$,
+\[
+ D_j\ge nP_j+K H_{j-1}
+ \ge \big[n(2n^2-1)+2nK\big]d^{j-2}>R\,d^{j-1},
+\]
+where $n(2n^2-1)+2nK-Rd=n^3-3n^2+n+2>0$. By~\eqref{cut} the first
+$n-3$ entries agree with $A$.
+
+\paragraph{Equality.}
+If $E_{n-2}=0$, only $A$ and $C$ remain. Otherwise every prefix sum of
+$G$ is at least that of $M$, since $G$ loses just one unit at this single
+prefix relative to $A$. Repeat~\eqref{conv}--\eqref{prefix} with $G$ as the
+reference row in place of $A$. Now $D_0=n-1>0$, and $D_j>0$ for $j\ge1$
+in the range of Lemma~\ref{drop}, since the new $v_i=d^iG_{0i}$ still
+increase and $P_{j+1}>P_j$. The weights decrease strictly, so
+$\per M\le\per G$ with equality only if $M=G$.
 
 \newpage
 \section{Comparison across subdiagonals}
@@ -143,18 +200,14 @@ For $n\ge8$ and any $M$ with $b\le n$, Theorem 5 of~\cite{v2} gives
 \[
  \per A-\per M\ \ge\ \frac{59\,547\,135}{16\,777\,216}\,n^n\ >\ 3n^n.
 \]
-To compare this with~\eqref{gap}, observe that $(d-k)d^k\le d\,n^k$ for
+To compare this with~\eqref{third}, observe that $(d-k)d^k\le d\,n^k$ for
 $0\le k\le n$. Indeed the induction step follows from
-$n(d-k)-d(d-k-1)=k\ge0$. At $k=n-2$ this gives
+$n(d-k)-d(d-k-1)=k\ge0$. At $k=n-2$, since $R<3(n^2-1)$, this gives
 \[
- 3(n-1)d^{n-2}\le(n^2-1)n^{n-2}<n^n.
+ R\,d^{n-3}<3(n-1)d^{n-2}\le(n^2-1)n^{n-2}<n^n.
 \]
-Put $L=(n-1)d^{n-2}$. Since $d^{n-3}\le L$, we obtain
-\[
-  \per A-\per M > 3n^n > 2L \ge L+d^{n-3}.
-\]
-Subtracting $L$ gives the required bound below $\per C$. Section 2 already
-gives the same bound at $b=d$ outside $\{A,C\}$.
+Thus every matrix with $b\le n$ lies strictly below $G$. Sections 2 and 3
+give all three ranks and their uniqueness at $b=d$.
 
 \textit{Order seven.} For $n=7$ the loss in~\eqref{gap} is $196\,608$. The best matrix with
 $b\le7$ is $B$ and its loss is only $7\,518$~\cite[Table 2]{mc}.
@@ -185,23 +238,23 @@ of~\cite[Lemma 6]{mc} and its equality case for these $b$.
 
 For $b=n$ write $r$ for the row of $B$. Every other admissible row is
 deficient at some prefix of length $1\le k<n$, since $r$ is decreasing and
-the totals agree. Form $T_k$ from $B$ by subtracting one from $r_{k-1}$ and
+the totals agree. Form $X_k$ from $B$ by subtracting one from $r_{k-1}$ and
 adding one to $r_k$. Only the prefix of length $k$ changes. The deficit
-there is an integer at least one, so $T_k$ still dominates the given row.
+there is an integer at least one, so $X_k$ still dominates the given row.
 Its leading entry is at least $n$. For $k=1$ the first two entries become
 $n,n$ and the row serves only as a bound. For $k>1$ the transfer simply
 exchanges consecutive entries.
 
 \newpage
 \noindent
-The recurrence of Section 2 gives the following 32 comparison values.
+The recurrence of Section 2, with $d$ replaced by the appropriate subdiagonal, gives these 32 comparison values.
 Within each list the index runs from $1$ to $n-1$ in increasing order.
 Bold type marks the largest entry in each row of the table.
 \begin{center}
 \small
 \begin{tabular}{@{}crll@{}}
 \toprule
-$n$ & $\per A$ & $\per R_b$ & $\per T_k$\\
+$n$ & $\per A$ & $\per R_b$ & $\per X_k$\\
 \midrule
 3 & 91 & $90,\ \mathbf{116}$ & $90,\ 106$\\[3pt]
 4 & $1\,726$ & $973,\ 1\,417,\ 1\,876$ & $1\,600,\ 1\,833,\ \mathbf{1\,957}$\\[3pt]
@@ -214,7 +267,7 @@ $n$ & $\per A$ & $\per R_b$ & $\per T_k$\\
 \end{tabular}
 \end{center}
 At $n=3$ the largest bound is attained by $R_2$. At $n=4,5,6$ it is
-attained by $T_{n-1}$. These matrices are admissible, their values are below
+attained by $X_{n-1}$. These matrices are admissible, their values are below
 $\per B$, and the strict prefix comparison excludes any tie.
 
 \textit{Order two.} The permanent is $a_0^2+ba_1$, which is 11 for $a_0=3$
@@ -224,22 +277,20 @@ orders of the other entries.
 
 \section{Verification}
 The \href{https://github.com/isaack31/oeis-lean-proofs}{companion repository}
-uses Lean and Mathlib 4.24.0. The theorem \texttt{HT.sharpSecond} in
-\texttt{Second.lean} states the two witnesses, their exact difference and the
-bound for all remaining matrices in one statement, assuming only $n\ge8$.
+uses Lean and Mathlib 4.24.0. For $n\ge8$, \texttt{HT.threeHighest} in
+\texttt{Third.lean} proves admissibility of all three witnesses, strict ordering,
+both exact gaps and the strict upper bound for every other admissible matrix.
 The predicate \texttt{HT.Admissible} uses a permutation of $1,\ldots,n+1$.
 The lemma \texttt{HT.valid\_iff\_perm} proves equivalence with the bounds
 and distinctness conditions used in the proof. The lemma \texttt{HT.formula}
 connects the recurrence to Mathlib's permutation sum for the permanent.
 
 In \texttt{SecondSmall.lean}, \texttt{HT.twoHighest} and \texttt{HT.secondTwoCases}
-complete the classification. The small comparison table is checked by kernel
-reduction. Run \texttt{./verify.sh} for the build, axiom audit and independent
-Python checks, including exhaustive enumeration through order eight.
-
-For example, at $n=8$ the guaranteed separation below $S_8$ is $9^5=59\,049$.
-The largest remaining permanent among all $9!$ assignments is $1\,900\,811\,818$,
-so the actual separation is $6\,554\,439$. This illustrates the slack in the lower bound of Theorem~\ref{main}.
+complete the classification of the second rank. The Lean kernel checks the inequalities
+and witnesses used in the small cases. The Python script checks all 32 printed
+comparison values by direct summation. Run \texttt{./verify.sh} for the build, axiom
+audit and Python checks. Enumerating all $9!$ assignments gives
+$T_8=1\,900\,811\,818$ and $S_8-T_8=6\,554\,439$.
 
 \paragraph{Disclosure.}
 OpenAI Codex assisted with the arguments, formalization, checks and writing.
@@ -250,8 +301,11 @@ No priority claim is made.
 \begin{thebibliography}{9}
 \bibitem{oeis} S. Spezia. \href{https://oeis.org/A403328}{A403328},
 \emph{The On-Line Encyclopedia of Integer Sequences}. Conjecture by F. Sik.
-\bibitem{mc} M. McBratney. \emph{A proof that OEIS A403328(n) = A403267(n)
-for all $n\ge7$}. Zenodo, v1.4, 12 December 2026. \doi{10.5281/zenodo.25110793}.
+\bibitem{goy} T. Goy. Pell numbers identities from Toeplitz--Hessenberg
+determinants and permanents. \emph{Novi Sad J. Math.} 49(2), 87--94 (2019).
+\doi{10.30755/NSJOM.08406}.
+\bibitem{mc} M. McBratney. \emph{The Maximum Permanent of a Hessenberg--Toeplitz
+Matrix with Entries $1,2,\ldots,n+1$}. Zenodo, v1.4 (paper v0.5), 12 December 2026. \doi{10.5281/zenodo.25110793}.
 \bibitem{v2} E. Bunel Horriere. \emph{Polyominos homométriques et permanents
 extrémaux de matrices de Hessenberg--Toeplitz}. Zenodo, v2.0.0, 11 December 2026.
 \doi{10.5281/zenodo.25107722}.

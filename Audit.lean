@@ -16,7 +16,8 @@ run_cmd do
     ``HT.sharpGap, ``HT.gapAtEight, ``HT.sharpGapEquality,
     ``HT.formula, ``HT.valid_iff_perm, ``HT.sharpSecond,
     ``HT.topTwo, ``HT.swapLoss, ``HT.secondPermanent, ``HT.secondTwo,
-    ``HT.twoHighest, ``HT.secondTwoCases] do
+    ``HT.twoHighest, ``HT.secondTwoCases,
+    ``HT.leadingGrowth, ``HT.thirdDifference, ``HT.threeHighest] do
     let used ← collectAxioms name
     let allowed := [``propext, ``Classical.choice, ``Quot.sound]
     for ax in used do

@@ -2,7 +2,7 @@
 
 English · [Français](README.fr.md)
 
-**Emile BUNEL HORRIERE** · [English paper, 10 pages](article/oeis-en.pdf) · [French original](article/oeis-2.0.0.pdf) · [Zenodo · DOI 10.5281/zenodo.25107722](https://doi.org/10.5281/zenodo.25107722)
+**Emile BUNEL HORRIERE** · [English paper, 10 pages](article/oeis-en.pdf) · [French original](article/oeis-2.0.0.pdf) · [Supplement, 5 pages](article/second.pdf) · [Zenodo v3.0.0](https://doi.org/10.5281/zenodo.25151150)
 
 This repository contains a counterexample to one OEIS conjecture and a proof of another, together with extensions verified in Lean 4.
 
@@ -10,6 +10,7 @@ This repository contains a counterexample to one OEIS conjecture and a proof of 
 |---|---|---|
 | [A402915](https://oeis.org/A402915) · Polyominoes | A 22-cell counterexample and noncongruent pairs at every area from 32 onwards | [Construction](notes/en/families.md) · [Existence in Lean](Conjectures/Family.lean) · [Counting in Lean](Conjectures/FreeBound.lean) |
 | [A403328](https://oeis.org/A403328) · Maximum permanent | The maximizing matrix is unique from order 3 onwards and changes at order 7 | [Argument](notes/en/permanent.md) · [Uniqueness in Lean](Conjectures/Unique.lean) · [Sharp bound in Lean](Conjectures/Margin.lean) |
+| [A403328](https://oeis.org/A403328) · Unrestricted ranks | Second place for every order from 2 onwards, and all three leading matrices with exact gaps for $n\ge8$ | [Supplement](article/second.pdf) · [Second rank](Conjectures/SecondSmall.lean) · [Top three in Lean](Conjectures/Third.lean) |
 
 ## How many polyominoes admit a partner?
 
@@ -37,17 +38,19 @@ in the permanent. Equality holds for exactly one matrix of order 8. This bound d
 
 [Malcolm McBratney](https://doi.org/10.5281/zenodo.25092096) proved the maximum formula and tabulated the order-8 gap before [version 1](https://doi.org/10.5281/zenodo.25106912) of this work. Version 2 classifies the equality cases and gives the optimal uniform bound under the stated subdiagonal constraint.
 
-## What is the second largest distinct permanent?
+## Which matrices give the three largest permanents?
 
-The [supplement of 13 December 2026](article/second.pdf) treats all admissible permutations. For $n\ge8$, keep $b=n+1$ and exchange the last two entries of the maximizing row. This is the unique second matrix, and its permanent is
+The [supplement of 13 December 2026](article/second.pdf) ranks **all** assignments. For $n\ge8$ the three leading matrices each have subdiagonal $n+1$ and first row beginning with $n,n-1,\ldots,4$. Their final three entries determine the rank.
 
-$$
-\mathrm{A403328}(n)-(n-1)(n+1)^{n-2}.
-$$
+| Rank | Suffix | Loss from the preceding rank | Permanent at $n=8$ |
+|---|---|---|---:|
+| First | $3,2,1$ | — | 1,911,086,344 |
+| Second | $3,1,2$ | $(n-1)(n+1)^{n-2}$ | 1,907,366,257 |
+| Third | $2,3,1$ | $(2n^2-2n-1)(n+1)^{n-3}$ | 1,900,811,818 |
 
-For $n\ge8$, every remaining matrix scores at least $(n+1)^{n-3}$ below the second value. This is a lower bound. At order 8 it guarantees 59,049, while enumeration gives 6,554,439. The theorem `HT.sharpSecond` in [Second.lean](Conjectures/Second.lean) combines the witnesses, exact gap and separation for matrices built from permutations.
+Theorem [HT.threeHighest](Conjectures/Third.lean) proves uniqueness, both gaps and a strict bound for every other admissible matrix. The proof uses [McBratney's Lemma 4](https://doi.org/10.5281/zenodo.25110793) to control the growth of leading permanents even when the row is unsorted. The exact second-to-third gap strengthens the bound in [HT.sharpSecond](Conjectures/Second.lean).
 
-At order 7 the second matrix instead exchanges the main diagonal and the subdiagonal. At order 2 four matrices share the second value. The [small-order proof](Conjectures/SecondSmall.lean) uses 32 comparison rows besides the winners across orders 3 through 6. This supplement is separate from the archived Zenodo v2. See the [scope of the literature check](notes/en/second-sources.md).
+At order 7 the second matrix exchanges the main diagonal and the subdiagonal of the maximum. At order 2 four matrices share the second value. The [small-order proof](Conjectures/SecondSmall.lean) uses 32 comparison rows across orders 3 through 6. The third rank below order 8 is outside the theorem. See the [literature check](notes/en/second-sources.md).
 
 ## Reproduce the checks
 
@@ -58,15 +61,15 @@ lake exe cache get Mathlib.LinearAlgebra.Matrix.Permanent Mathlib.GroupTheory.Pe
 ./verify.sh
 ```
 
-The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 32 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
+The project pins Lean and Mathlib to 4.24.0. [Audit.lean](Audit.lean) checks the transitive axioms of 35 declarations and permits only `propext`, `Quot.sound` and `Classical.choice`. The finite certificates use kernel reduction. Large multiset calculations can take several minutes.
 
-[verify.py](verify.py) checks the original drawing against the Lean coordinates and checks the top two distinct scores by enumerating every assignment at orders 2 through 7 directly and at order 8 by recurrence. It also checks the comparison rows and the separation at order 8. [verify_extensions.py](verify_extensions.py) checks 18 small pairs, 2,184 distinct free shapes, two polynomial identities and the numerical gap certificates. Both scripts use only the Python standard library. The proofs of the universal statements are in Lean.
+[verify.py](verify.py) checks the original drawing against the Lean coordinates and enumerates every assignment for the top two scores at orders 2 through 7 directly and for the top three at order 8 by recurrence. It also checks the 32 table entries, the three leading scores at order 8 by direct summation and both gap formulas at orders 8 through 19. [verify_extensions.py](verify_extensions.py) checks 18 small pairs, 2,184 distinct free shapes, two polynomial identities and the numerical gap certificates. Both scripts use only the Python standard library. The proofs of the universal statements are in Lean.
 
 ## Build the paper
 
 In [article](article), run `tectonic -X compile oeis-en.tex` for the English translation or `tectonic -X compile article.tex` for the French original. Both use the same vector figures. Run `tectonic -X compile second.tex` for the supplement. With ReportLab installed, `python3 draw.py` regenerates them from the certified coordinates.
 
-The [archived release](https://github.com/isaack31/oeis-lean-proofs/releases/tag/v2.0.0) preserves the French paper and the source archive deposited on Zenodo. The English translation was prepared on 12 December 2026.
+The [v2.0.0 release](https://github.com/isaack31/oeis-lean-proofs/releases/tag/v2.0.0) preserves the French paper and the source archive deposited on [Zenodo v2](https://doi.org/10.5281/zenodo.25107722). The English translation was prepared on 12 December 2026.
 
 ## Sources and scope
 
